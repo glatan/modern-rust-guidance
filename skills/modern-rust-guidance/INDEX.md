@@ -40,11 +40,20 @@ Guides live at `guides/<category>/<id>.md`.
 | [nonzero](guides/std/nonzero.md) | NonZero<T> — niche optimization + the grown-up API | 1.97 | any | NonZero, NonZeroU32, niche optimization, Option<NonZero>, new_unchecked, bit_width, FromStr |
 | [hint-cold-path](guides/std/hint-cold-path.md) | hint::cold_path — mark unlikely branches without #[cold] fn tricks | 1.95 | any | cold_path, unlikely, branch hint, #[cold], black_box, hint, optimization |
 | [range-module](guides/std/range-module.md) | std::range — Copy, non-iterator range types | 1.95 | any | range, std::range, Range, RangeInclusive, Copy range, iterator |
+| [slice-apis](guides/std/slice-apis.md) | Slice APIs: first_chunk, chunks_exact, split — the typed-subset toolkit | 1.91 | any | slice, first_chunk, split_first_chunk, chunks_exact, windows, split_at, array_chunks, rchunks |
+| [convert-traits](guides/std/convert-traits.md) | From/Into/TryFrom vs AsRef vs Borrow — conversion trait map | 1.87 | any | From, Into, TryFrom, AsRef, Borrow, Deref, Infallible, identity, conversion |
 | [cstr](guides/std/cstr.md) | c\"...\" literals + CStr/CString helpers | 1.87 | any | CStr, CString, c string literal, FFI, extern, nul, to_str, count_bytes |
+| [type-name-any](guides/std/type-name-any.md) | type_name / TypeId / Any + #[track_caller] — reflection-light toolkit | 1.83 | any | type_name, TypeId, Any, downcast_ref, track_caller, Location::caller, std::any |
 | [result-option-combinators](guides/std/result-option-combinators.md) | Option/Result combinator roundup — and the bool bridge | 1.82 | any | Option, Result, combinators, is_some_and, is_none_or, inspect, ok_or_else, map_or, bool |
 | [fs-exists](guides/std/fs-exists.md) | std::fs::exists — Result-returning existence check | 1.81 | any | fs::exists, Path::exists, file exists, TOCTOU, io::Result |
+| [cell-types](guides/std/cell-types.md) | Cell / RefCell / OnceCell — interior mutability on one thread | 1.80 | any | Cell, RefCell, OnceCell, LazyCell, interior mutability, UnsafeCell, borrow_mut, try_borrow |
 | [lazy-init](guides/std/lazy-init.md) | std::sync::{LazyLock, OnceLock} replaces lazy_static/once_cell | 1.80 | any | static, lazy, LazyLock, OnceLock, LazyCell, OnceCell, global state, initialization |
+| [mem-ops](guides/std/mem-ops.md) | mem::take / replace / swap / forget / ManuallyDrop — ownership moves that aren't moves | 1.75 | any | mem::take, mem::replace, mem::swap, mem::forget, ManuallyDrop, mem::drop, mem::discriminant |
 | [io-error-other](guides/std/io-error-other.md) | io::Error::other — the Other-kind shorthand | 1.74 | any | io::Error, ErrorKind, error conversion, std::io |
+| [io-terminal](guides/std/io-terminal.md) | IsTerminal + stdin().lines() — interactive I/O without crates | 1.70 | any | IsTerminal, is_terminal, stdin lines, atty, TTY, interactive, ErrorKind |
+| [thread-scope](guides/std/thread-scope.md) | thread::scope — borrowing locals across threads, no 'static needed | 1.63 | any | thread::scope, scoped threads, Builder, available_parallelism, park, JoinHandle |
+| [cmp-helpers](guides/std/cmp-helpers.md) | clamp, total_cmp, min_by/max_by_key — ordering helpers | 1.62 | any | clamp, total_cmp, min, max, min_by, max_by_key, Ord, partial_cmp, sort_by, float sort |
+| [process-exitcode](guides/std/process-exitcode.md) | process::ExitCode / Termination — typed exits, no process::exit sprinkling | 1.61 | any | ExitCode, Termination, main return, process::exit, exit status, Command |
 | [addr-of](guides/std/addr-of.md) | ptr::addr_of! / addr_of_mut! — raw pointers without &T | 1.51 | any | addr_of, raw pointer, unsafe, packed, uninitialized, field offset, strict provenance |
 | [hashmap-entry](guides/std/hashmap-entry.md) | HashMap entry API — single-lookup mutation patterns | 1.42 | any | HashMap, BTreeMap, entry, or_default, and_modify, or_insert, Entry, contains_key |
 
@@ -53,6 +62,7 @@ Guides live at `guides/<category>/<id>.md`.
 | id | title | since | edition | keywords |
 |---|---|---|---|---|
 | [edition-2024](guides/edition/edition-2024.md) | Edition 2024 — what changed and what it gates | 1.85 | 2024 | edition 2024, migration, gen keyword, unsafe attributes, unsafe_op_in_unsafe_fn, static_mut_refs, tail_expr_drop_order, prelude, let chains |
+| [edition-2024-details](guides/edition/edition-2024-details.md) | Edition 2024 details: unsafe attrs, unsafe env, tail drops, gen | 1.85 | 2024 | edition 2024, unsafe attributes, no_mangle, export_name, link_section, env::set_var, unsafe_op_in_unsafe_fn, tail_expr_drop_order, gen keyword |
 
 ## cargo
 
@@ -67,6 +77,9 @@ Guides live at `guides/<category>/<id>.md`.
 
 | id | title | since | edition | keywords |
 |---|---|---|---|---|
+| [cli-args](guides/crates/cli-args.md) | CLI arg parsing: clap (derive vs builder) vs the minimal parsers | 1.100 | any | clap, arg parsing, CLI, argh, lexopt, pico-args, structopt, derive |
+| [datetime-crates](guides/crates/datetime-crates.md) | Datetime crates: jiff vs chrono vs time — and when std is enough | 1.100 | any | jiff, chrono, time crate, SystemTime, Instant, Duration, timezone, datetime |
+| [logging-crates](guides/crates/logging-crates.md) | Logging: log facade vs tracing — pick by audience | 1.100 | any | log, tracing, env_logger, tracing-subscriber, logging, eprintln, println |
 | [error-crates](guides/crates/error-crates.md) | Error handling crates: thiserror vs anyhow (and the std core) | 1.81 | any | thiserror, anyhow, error handling, Error trait, std::error::Error, Result, eyre, miette |
 | [crate-replacements](guides/crates/crate-replacements.md) | Legacy crate → std/modern replacement map | 1.0 | any | dependencies, lazy_static, once_cell, structopt, failure, dotenv, scopeguard, chrono, crate selection |
 
