@@ -1,0 +1,111 @@
+# RELEASES.md bullets intentionally not covered by guides.
+# One lowercase substring per line, matched against the bullet text.
+
+# compiler internals / platform minutiae — not agent-facing patterns
+target feature
+target_feature
+intrinsic
+intrinsics
+tier 3
+tier 2
+llvm
+linker
+target-cpu
+target-modifier
+codegen
+code model
+codemodel
+abi on
+abi for
+softfloat
+hardfloat
+fuchsia
+uefi
+vxworks
+espidf
+wasi
+sgx
+solana
+aix
+solaris
+ps3
+wasm32
+avr
+nvptx
+amdgpu
+loongarch
+powerpc
+riscv
+armv7
+aarch64
+xtensa
+mips
+sparc
+hexagon
+bpf
+nvptx
+cygwin
+newlib
+musl
+uclibc
+gnullvm
+windows-gnu
+msvc
+apple
+ios
+macabi
+watchos
+tvos
+visionos
+android
+linux-
+freebsd
+netbsd
+openbsd
+dragonfly
+hurd
+redox
+haiku
+nto
+cuda
+rocm
+profile-sample-use
+next solver
+orphanck
+dwarf
+debuginfo
+pdb
+self-contained
+staticlib
+dynamic linking
+link dynamically
+link statically
+unwinding
+panic=abort
+
+# doc tooling internals
+--emit
+--remap-path-prefix
+rustdoc lint
+rustdoc search
+search filters
+sidebar
+hide deprecated
+deprecation notes
+
+# compat-notes style churn items with no action needed
+future-incompat
+future incompatibility
+# macro/hygiene corner fixes
+metavariable
+macro_rules` `expr`
+tt fragment
+
+# extremely narrow APIs we consciously skip
+valist
+c-variadic
+va_list
+ffi::c_str
+encodeWide
+encodewide
+frombytesuntilnulerror

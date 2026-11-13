@@ -564,9 +564,16 @@ fn cmd_sync(args: &[String]) -> Result<(), String> {
         .map(|s| s.to_lowercase())
         .collect();
 
+    let ignore = load_sync_ignore();
+
     let mut uncovered = vec![];
+    let mut ignored = 0usize;
     for (version, section, bullet) in &items {
         let hay = bullet.to_lowercase();
+        if ignore.iter().any(|tok| hay.contains(tok.as_str())) {
+            ignored += 1;
+            continue;
+        }
         let hit = corpus.iter().any(|k| !k.is_empty() && hay.contains(k.as_str()));
         if hit {
             println!("[covered] {version} {section}: {}", short(bullet));
@@ -576,14 +583,30 @@ fn cmd_sync(args: &[String]) -> Result<(), String> {
         }
     }
     println!(
-        "\nsync: {} item(s) since {since}, {} uncovered",
+        "\nsync: {} item(s) since {since}, {} uncovered, {} ignored",
         items.len(),
-        uncovered.len()
+        uncovered.len(),
+        ignored
     );
     if scaffold {
         write_skeletons(&uncovered)?;
     }
     Ok(())
+}
+
+/// `sync-ignore.txt` at repo root: one lowercase substring per line;
+/// RELEASES.md bullets containing it are dropped from sync output
+/// (intentionally-uncovered items: intrinsics, compat notes, etc.).
+fn load_sync_ignore() -> Vec<String> {
+    fs::read_to_string("sync-ignore.txt")
+        .map(|s| {
+            s.lines()
+                .map(str::trim)
+                .filter(|l| !l.is_empty() && !l.starts_with('#'))
+                .map(str::to_lowercase)
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 fn fetch_releases() -> Result<PathBuf, String> {
