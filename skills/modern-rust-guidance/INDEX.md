@@ -10,10 +10,19 @@ Guides live at `guides/<category>/<id>.md`.
 |---|---|---|---|---|
 | [never-type](guides/lang/never-type.md) | The never type `!` is stable (and Infallible is now an alias) | 1.100 | any | never type, !, diverging, uninhabited, Infallible, Result |
 | [let-chains](guides/lang/let-chains.md) | let-chains: if let A && let B (edition 2024 only) | 1.88 | 2024 | let chains, if let, while let, nested if let, refutable, guard |
+| [trait-upcasting](guides/lang/trait-upcasting.md) | Trait upcasting: dyn SubTrait -> dyn SuperTrait | 1.86 | any | trait upcasting, dyn Trait, supertrait, coercion, trait object |
 | [async-closures](guides/lang/async-closures.md) | async closures and the AsyncFn* traits | 1.85 | any | async closure, AsyncFn, AsyncFnMut, AsyncFnOnce, async fn trait, callback |
+| [use-precise-capturing](guides/lang/use-precise-capturing.md) | impl Trait + use<> — precise lifetime/param capture | 1.82 | any | use bound, precise capturing, impl Trait, lifetime capture, RPIT, APIT |
 | [expect-attribute](guides/lang/expect-attribute.md) | #[expect] over #[allow] for temporary lint suppressions | 1.81 | any | expect, allow, lint, suppression, dead_code, clippy, unfulfilled_lint_expectations |
+| [assoc-type-bounds](guides/lang/assoc-type-bounds.md) | Associated type bounds: T: Iterator<Item: Display> | 1.79 | any | associated type bounds, trait bounds, where clause, generics, Item |
+| [inline-const](guides/lang/inline-const.md) | const { } blocks — inline const evaluation | 1.79 | any | const block, inline const, const generics, const eval, array length |
+| [rpitit-async-traits](guides/lang/rpitit-async-traits.md) | async fn in traits (AFIT/RPITIT) vs #[async_trait] | 1.75 | any | async fn trait, RPITIT, AFIT, async_trait, dyn Trait, Send bound, impl Trait |
 | [let-else](guides/lang/let-else.md) | let-else for refutable bindings | 1.65 | any | let else, refutable pattern, early return, guard, Option, Result, destructuring |
+| [derive-default-enum](guides/lang/derive-default-enum.md) | #[default] on enum variants for derive(Default) | 1.62 | any | Default, derive, enum, default variant, #[default] |
 | [format-args-capture](guides/lang/format-args-capture.md) | Inline format args: {x} instead of format!(\"{}\", x) | 1.58 | any | format, println, panic, format string, named args, captured identifiers |
+| [const-generics](guides/lang/const-generics.md) | Const generics: [T; N] parameters done right | 1.51 | any | const generics, const N, array, generic array, min_const_generics |
+| [associated-consts](guides/lang/associated-consts.md) | Associated constants: i32::MAX, u8::BITS — not ::max_value() or std::u32 | 1.43 | any | MAX, MIN, BITS, EPSILON, associated constants, primitive constants, deprecated |
+| [matches-macro](guides/lang/matches-macro.md) | matches! — pattern test as a boolean | 1.42 | any | matches, pattern matching, if let, boolean, macro, assert |
 
 ## std
 
@@ -22,7 +31,22 @@ Guides live at `guides/<category>/<id>.md`.
 | [allocator-api](guides/std/allocator-api.md) | std::alloc::Allocator — custom allocators for Vec/Box | 1.100 | any | allocator, Allocator, Global, System, Box::new_in, Vec::new_in, arena, alloc |
 | [conjure-zst](guides/std/conjure-zst.md) | std::mem::conjure_zst — the one true way to conjure ZSTs | 1.100 | any | conjure_zst, ZST, zero-sized, unsafe, transmute, MaybeUninit |
 | [dropguard](guides/std/dropguard.md) | std::mem::DropGuard — run a closure on every exit path | 1.100 | any | DropGuard, RAII, guard, defer, cleanup, rollback, transaction, Drop |
+| [smart-ptr-map](guides/std/smart-ptr-map.md) | Box::map / Rc::map / Arc::map / Box::take — transform the contents | 1.100 | any | Arc::map, Rc::map, Box::map, Box::take, transform, smart pointer |
+| [trim-prefix-suffix](guides/std/trim-prefix-suffix.md) | trim_prefix/trim_suffix vs strip_prefix — know which returns Option | 1.100 | any | trim_prefix, trim_suffix, strip_prefix, strip_suffix, strip_circumfix, str, slice, Path |
+| [vec-new-apis](guides/std/vec-new-apis.md) | Vec::from_fn / from_parts / push_mut — new Vec & deque APIs (1.95–1.100) | 1.100 | any | Vec::from_fn, Vec::from_parts, push_mut, insert_mut, VecDeque, array::from_fn, retain_back |
+| [path-absolute](guides/std/path-absolute.md) | path::absolute + fs::set_times — recent std::path/fs additions | 1.99 | any | path::absolute, canonicalize, set_times, FileTimes, PathBuf, relative path |
+| [fmt-from-fn](guides/std/fmt-from-fn.md) | fmt::from_fn + fmt::NumBuffer — formatting without impl boilerplate | 1.98 | any | fmt::from_fn, Display, Debug, NumBuffer, formatting, write! |
+| [int-math-helpers](guides/std/int-math-helpers.md) | Integer math helpers: div_ceil, midpoint, ilog, bit_width, next_multiple | 1.97 | any | div_ceil, checked_div_ceil, midpoint, ilog2, ilog10, bit_width, next_multiple_of, next_power_of_two, integer |
+| [nonzero](guides/std/nonzero.md) | NonZero<T> — niche optimization + the grown-up API | 1.97 | any | NonZero, NonZeroU32, niche optimization, Option<NonZero>, new_unchecked, bit_width, FromStr |
+| [hint-cold-path](guides/std/hint-cold-path.md) | hint::cold_path — mark unlikely branches without #[cold] fn tricks | 1.95 | any | cold_path, unlikely, branch hint, #[cold], black_box, hint, optimization |
+| [range-module](guides/std/range-module.md) | std::range — Copy, non-iterator range types | 1.95 | any | range, std::range, Range, RangeInclusive, Copy range, iterator |
+| [cstr](guides/std/cstr.md) | c\"...\" literals + CStr/CString helpers | 1.87 | any | CStr, CString, c string literal, FFI, extern, nul, to_str, count_bytes |
+| [result-option-combinators](guides/std/result-option-combinators.md) | Option/Result combinator roundup — and the bool bridge | 1.82 | any | Option, Result, combinators, is_some_and, is_none_or, inspect, ok_or_else, map_or, bool |
+| [fs-exists](guides/std/fs-exists.md) | std::fs::exists — Result-returning existence check | 1.81 | any | fs::exists, Path::exists, file exists, TOCTOU, io::Result |
 | [lazy-init](guides/std/lazy-init.md) | std::sync::{LazyLock, OnceLock} replaces lazy_static/once_cell | 1.80 | any | static, lazy, LazyLock, OnceLock, LazyCell, OnceCell, global state, initialization |
+| [io-error-other](guides/std/io-error-other.md) | io::Error::other — the Other-kind shorthand | 1.74 | any | io::Error, ErrorKind, error conversion, std::io |
+| [addr-of](guides/std/addr-of.md) | ptr::addr_of! / addr_of_mut! — raw pointers without &T | 1.51 | any | addr_of, raw pointer, unsafe, packed, uninitialized, field offset, strict provenance |
+| [hashmap-entry](guides/std/hashmap-entry.md) | HashMap entry API — single-lookup mutation patterns | 1.42 | any | HashMap, BTreeMap, entry, or_default, and_modify, or_insert, Entry, contains_key |
 
 ## edition
 
@@ -36,10 +60,13 @@ Guides live at `guides/<category>/<id>.md`.
 |---|---|---|---|---|
 | [min-publish-age](guides/cargo/min-publish-age.md) | Cargo dependency cooldowns: global-min-publish-age | 1.100 | any | min-publish-age, cooldown, supply chain, cargo update, registry, security |
 | [lints-table](guides/cargo/lints-table.md) | [lints] tables in Cargo.toml — including [lints.cargo] and unused_dependencies | 1.74 | any | lints, clippy config, workspace lints, cargo::unused_dependencies, unused deps, Cargo.toml |
+| [workspace-inheritance](guides/cargo/workspace-inheritance.md) | Workspace inheritance: [workspace.dependencies] + *.workspace = true | 1.64 | any | workspace, workspace.dependencies, inheritance, Cargo.toml, workspace.package, workspace.lints, monorepo |
+| [rust-version](guides/cargo/rust-version.md) | rust-version (MSRV) in Cargo.toml — declare it, respect it | 1.56 | any | rust-version, MSRV, minimum supported rust version, resolver.incompatible-rust-versions |
 
 ## crates
 
 | id | title | since | edition | keywords |
 |---|---|---|---|---|
+| [error-crates](guides/crates/error-crates.md) | Error handling crates: thiserror vs anyhow (and the std core) | 1.81 | any | thiserror, anyhow, error handling, Error trait, std::error::Error, Result, eyre, miette |
 | [crate-replacements](guides/crates/crate-replacements.md) | Legacy crate → std/modern replacement map | 1.0 | any | dependencies, lazy_static, once_cell, structopt, failure, dotenv, scopeguard, chrono, crate selection |
 
