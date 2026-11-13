@@ -1,0 +1,75 @@
+---
+id: iterator-toolkit
+title: "Iterator toolkit: collect::<Result>, partition, fold vs reduce, constructors"
+since: "1.51"
+edition: any
+keywords: [Iterator, collect, partition, fold, reduce, zip, enumerate, flat_map, try_for_each, iter::from_fn, successors, once_with]
+supersedes: [for-loops for accumulation, .iter().map().collect() boilerplate]
+legacy-patterns: ["for x in &v { out.push(", ".fold(0, |a, b| a + b)", "loop { ... if let Some"]
+category: std
+status: curated
+---
+
+# Iterator toolkit (current state of the art)
+
+## When this applies
+
+The `for`-loop shapes agents still write out — most have a one-method answer.
+
+## The set
+
+```rust
+fn toolkit(nums: &[u32], parts: &[&str]) -> (Vec<u32>, Vec<u32>, usize) {
+    // fallible collect — FromIterator for Result/Option (1.37)
+    let parsed: Result<Vec<u32>, _> = parts.iter().map(|s| s.parse()).collect();
+    // split in one pass:
+    let (even, odd): (Vec<u32>, Vec<u32>) = nums.iter().copied().partition(|n| n % 2 == 0);
+    // fold-with-early-exit:
+    let sum = nums.iter().sum::<u32>();
+    let prod = nums.iter().copied().reduce(|a, b| a * b); // Option — empty-safe
+    // in-order side effects that keep laziness (closure returns Try):
+    let _: Result<(), &'static str> = nums
+        .iter()
+        .try_for_each(|n| {
+            println!("{n}");
+            if *n > 100 {
+                Err("too big") // 1.59 — `?`-friendly early exit
+            } else {
+                Ok(())
+            }
+        });
+    let _ = (parsed, sum, prod);
+    (even, odd, parts.len())
+}
+```
+
+```rust
+fn sources() -> impl Iterator<Item = u32> {
+    let mut n = 0;
+    std::iter::from_fn(move || {
+        n += 1;
+        (n < 5).then_some(n) // 1.34 — closure -> iterator
+    })
+    .chain(std::iter::once_with(|| 99)) // 1.43 — lazy once
+    .chain(std::iter::successors(Some(1u32), |x| x.checked_mul(2))) // 1.34
+}
+```
+
+Also: `zip` (pairing), `enumerate`, `map_while` (1.57), `take_while`, `flat_map`, `find_map`, `scan` (state + yield), `copied`/`cloned` (1.36), `by_ref` (reborrow), `fuse` (post-`None` safety), `peekable`, `position`/`rposition`, `flatten`.
+
+## Legacy pattern to avoid
+
+```rust,ignore
+let mut out = Vec::new();
+for s in parts { out.push(s.parse()?); } // collect::<Result<_,_>> IS this
+let mut even = vec![]; let mut odd = vec![]; // partition() exists
+```
+
+## Gotchas
+
+- `collect()` needs a **type annotation** — `Vec<T>`, `HashMap<K,V>`, `String`, `Result<C,E>`, `Option<C>` all work via `FromIterator`.
+- `reduce` returns `Option` (empty input = `None`); `fold` needs an initial value — `fold(0, add)` vs `sum()`/`product()` specials.
+- `try_for_each`/`try_fold`/`try_reduce` exit early on `Err`/`Break` — the `?`-in-loop replacement.
+- `flat_map` vs `flatten` — `flat_map(f)` maps-then-flattens in one; `flatten()` on `iter<iter>`/`iter<Option>`/`iter<Result>`.
+- `Itertools` still earns its dep for `group_by`, `intersperse`, `tuple_windows`, `chunks`, `cartesian_product` — std doesn't cover those.
+- `filter_map` = map+filter; `scan` = fold-with-yield — the two agents forget most.

@@ -12,6 +12,7 @@ Guides live at `guides/<category>/<id>.md`.
 | [let-chains](guides/lang/let-chains.md) | let-chains: if let A && let B (edition 2024 only) | 1.88 | 2024 | let chains, if let, while let, nested if let, refutable, guard |
 | [trait-upcasting](guides/lang/trait-upcasting.md) | Trait upcasting: dyn SubTrait -> dyn SuperTrait | 1.86 | any | trait upcasting, dyn Trait, supertrait, coercion, trait object |
 | [async-closures](guides/lang/async-closures.md) | async closures and the AsyncFn* traits | 1.85 | any | async closure, AsyncFn, AsyncFnMut, AsyncFnOnce, async fn trait, callback |
+| [unsafe-toolkit](guides/lang/unsafe-toolkit.md) | Modern unsafe surface: &raw, NonNull, MaybeUninit, UnsafeCell, provenance | 1.84 | any | unsafe, &raw, addr_of, NonNull, MaybeUninit, UnsafeCell, strict provenance, exposed, without_provenance, assume_init |
 | [use-precise-capturing](guides/lang/use-precise-capturing.md) | impl Trait + use<> — precise lifetime/param capture | 1.82 | any | use bound, precise capturing, impl Trait, lifetime capture, RPIT, APIT |
 | [expect-attribute](guides/lang/expect-attribute.md) | #[expect] over #[allow] for temporary lint suppressions | 1.81 | any | expect, allow, lint, suppression, dead_code, clippy, unfulfilled_lint_expectations |
 | [assoc-type-bounds](guides/lang/assoc-type-bounds.md) | Associated type bounds: T: Iterator<Item: Display> | 1.79 | any | associated type bounds, trait bounds, where clause, generics, Item |
@@ -43,18 +44,23 @@ Guides live at `guides/<category>/<id>.md`.
 | [slice-apis](guides/std/slice-apis.md) | Slice APIs: first_chunk, chunks_exact, split — the typed-subset toolkit | 1.91 | any | slice, first_chunk, split_first_chunk, chunks_exact, windows, split_at, array_chunks, rchunks |
 | [convert-traits](guides/std/convert-traits.md) | From/Into/TryFrom vs AsRef vs Borrow — conversion trait map | 1.87 | any | From, Into, TryFrom, AsRef, Borrow, Deref, Infallible, identity, conversion |
 | [cstr](guides/std/cstr.md) | c\"...\" literals + CStr/CString helpers | 1.87 | any | CStr, CString, c string literal, FFI, extern, nul, to_str, count_bytes |
+| [osstr-paths](guides/std/osstr-paths.md) | OsStr/OsString/Path — non-UTF8 string handling | 1.87 | any | OsStr, OsString, Path, PathBuf, as_encoded_bytes, display, to_str, WTF-8 |
 | [type-name-any](guides/std/type-name-any.md) | type_name / TypeId / Any + #[track_caller] — reflection-light toolkit | 1.83 | any | type_name, TypeId, Any, downcast_ref, track_caller, Location::caller, std::any |
 | [result-option-combinators](guides/std/result-option-combinators.md) | Option/Result combinator roundup — and the bool bridge | 1.82 | any | Option, Result, combinators, is_some_and, is_none_or, inspect, ok_or_else, map_or, bool |
+| [assert-macros](guides/std/assert-macros.md) | assert! family + todo!/unimplemented!/unreachable! — the right macro for the intent | 1.81 | any | assert, assert_eq, assert_ne, debug_assert, unreachable, todo, unimplemented, panic |
 | [fs-exists](guides/std/fs-exists.md) | std::fs::exists — Result-returning existence check | 1.81 | any | fs::exists, Path::exists, file exists, TOCTOU, io::Result |
 | [cell-types](guides/std/cell-types.md) | Cell / RefCell / OnceCell — interior mutability on one thread | 1.80 | any | Cell, RefCell, OnceCell, LazyCell, interior mutability, UnsafeCell, borrow_mut, try_borrow |
 | [lazy-init](guides/std/lazy-init.md) | std::sync::{LazyLock, OnceLock} replaces lazy_static/once_cell | 1.80 | any | static, lazy, LazyLock, OnceLock, LazyCell, OnceCell, global state, initialization |
+| [sync-poison](guides/std/sync-poison.md) | Mutex/RwLock poisoning — handle it deliberately | 1.77 | any | Mutex, RwLock, poison, PoisonError, clear_poison, into_inner, lock, unwrap |
 | [mem-ops](guides/std/mem-ops.md) | mem::take / replace / swap / forget / ManuallyDrop — ownership moves that aren't moves | 1.75 | any | mem::take, mem::replace, mem::swap, mem::forget, ManuallyDrop, mem::drop, mem::discriminant |
 | [io-error-other](guides/std/io-error-other.md) | io::Error::other — the Other-kind shorthand | 1.74 | any | io::Error, ErrorKind, error conversion, std::io |
 | [io-terminal](guides/std/io-terminal.md) | IsTerminal + stdin().lines() — interactive I/O without crates | 1.70 | any | IsTerminal, is_terminal, stdin lines, atty, TTY, interactive, ErrorKind |
 | [thread-scope](guides/std/thread-scope.md) | thread::scope — borrowing locals across threads, no 'static needed | 1.63 | any | thread::scope, scoped threads, Builder, available_parallelism, park, JoinHandle |
 | [cmp-helpers](guides/std/cmp-helpers.md) | clamp, total_cmp, min_by/max_by_key — ordering helpers | 1.62 | any | clamp, total_cmp, min, max, min_by, max_by_key, Ord, partial_cmp, sort_by, float sort |
 | [process-exitcode](guides/std/process-exitcode.md) | process::ExitCode / Termination — typed exits, no process::exit sprinkling | 1.61 | any | ExitCode, Termination, main return, process::exit, exit status, Command |
+| [cow](guides/std/cow.md) | Cow<'_, T> — borrow-or-own for string/path/slice return types | 1.56 | any | Cow, borrow, clone-on-write, String, str, Path, lifetime |
 | [addr-of](guides/std/addr-of.md) | ptr::addr_of! / addr_of_mut! — raw pointers without &T | 1.51 | any | addr_of, raw pointer, unsafe, packed, uninitialized, field offset, strict provenance |
+| [iterator-toolkit](guides/std/iterator-toolkit.md) | Iterator toolkit: collect::<Result>, partition, fold vs reduce, constructors | 1.51 | any | Iterator, collect, partition, fold, reduce, zip, enumerate, flat_map, try_for_each, iter::from_fn, successors, once_with |
 | [hashmap-entry](guides/std/hashmap-entry.md) | HashMap entry API — single-lookup mutation patterns | 1.42 | any | HashMap, BTreeMap, entry, or_default, and_modify, or_insert, Entry, contains_key |
 
 ## edition
@@ -69,8 +75,11 @@ Guides live at `guides/<category>/<id>.md`.
 | id | title | since | edition | keywords |
 |---|---|---|---|---|
 | [min-publish-age](guides/cargo/min-publish-age.md) | Cargo dependency cooldowns: global-min-publish-age | 1.100 | any | min-publish-age, cooldown, supply chain, cargo update, registry, security |
+| [build-rs-directives](guides/cargo/build-rs-directives.md) | build.rs: cargo:: directive syntax + check-cfg | 1.77 | any | build script, cargo::, cargo:, check-cfg, rustc-cfg, rerun-if-changed, build-dependencies |
 | [lints-table](guides/cargo/lints-table.md) | [lints] tables in Cargo.toml — including [lints.cargo] and unused_dependencies | 1.74 | any | lints, clippy config, workspace lints, cargo::unused_dependencies, unused deps, Cargo.toml |
 | [workspace-inheritance](guides/cargo/workspace-inheritance.md) | Workspace inheritance: [workspace.dependencies] + *.workspace = true | 1.64 | any | workspace, workspace.dependencies, inheritance, Cargo.toml, workspace.package, workspace.lints, monorepo |
+| [features](guides/cargo/features.md) | Feature flags: dep: syntax, weak deps, additive design | 1.60 | any | features, dep:, optional dependency, weak dependency, cfg(feature), cargo features |
+| [profiles](guides/cargo/profiles.md) | Cargo profiles: opt-level/debug/lto/strip per-profile and per-package | 1.59 | any | profile, opt-level, lto, codegen-units, strip, debug, release, panic, workspace profile |
 | [rust-version](guides/cargo/rust-version.md) | rust-version (MSRV) in Cargo.toml — declare it, respect it | 1.56 | any | rust-version, MSRV, minimum supported rust version, resolver.incompatible-rust-versions |
 
 ## crates
