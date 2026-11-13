@@ -61,5 +61,5 @@ All ancient except `type_name_of_val` (1.76 → use `type_name::<T>()` or `mem::
 - `type_name` output is **not a stable format** — `alloc::vec::Vec<u8>`-style paths, changes between releases; fine for logs, never for serialization/keys.
 - `TypeId::of::<T>()` requires `T: 'static` — non-'static types can't be fingerprinted.
 - `Any` requires `'static` too — `&'a dyn Any` only holds 'static contents; `downcast_ref` borrows, no lifetime trickery.
-- `#[track_caller]` composes — a tracked fn calling a tracked fn preserves the outermost call site; it does nothing across `catch_unwind` boundaries' formatting expectations… it does work through `expect`/`unwrap` (they're tracked — that's why their panics point at your code).
+- `#[track_caller]` composes — a tracked fn calling a tracked fn preserves the outermost call site. `expect`/`unwrap` are `#[track_caller]` themselves, which is why their panics point at your code.
 - `Location::caller()` inside a `#[track_caller]` fn = the caller's site; without the attribute it's the literal source position.

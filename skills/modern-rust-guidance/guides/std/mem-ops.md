@@ -1,7 +1,7 @@
 ---
 id: mem-ops
 title: "mem::take / replace / swap / forget / ManuallyDrop — ownership moves that aren't moves"
-since: "1.75"
+since: "1.77"
 edition: any
 keywords: [mem::take, mem::replace, mem::swap, mem::forget, ManuallyDrop, mem::drop, mem::discriminant, size_of_val, align_of_val, ptr::swap, fn_addr_eq, offset_of]
 supersedes: [ptr::read/write for moves, Option::take().unwrap() chains]
@@ -49,7 +49,7 @@ let old_v = unsafe { std::ptr::read(v) }; // leaves a bitwise duplicate — UB o
 
 ## Fallback
 
-All of `take`/`replace`/`swap`/`forget` are Rust 1.0-era (take = `replace(&mut x, Default::default())`); `offset_of!` needs 1.77 → before: `memoffset`/`offset_of` crates or field-address math.
+`replace`/`swap`/`forget` are Rust 1.0-era; `take` (1.40) is `replace(&mut x, T::default())` spelled short. `offset_of!` needs 1.77 → before: `memoffset`/`offset_of` crates or field-address math.
 
 ## Gotchas
 

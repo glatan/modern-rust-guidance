@@ -54,4 +54,4 @@ RUSTFLAGS="-C target-cpu=native -C lto=fat" cargo build --release # CI-only, inv
 - `codegen-units = 1` is the classic `lto`-adjacent win — combine with `lto = true`/`"fat"` for max perf; `codegen-units = 16` for faster dev builds.
 - `debug-assertions`/`overflow-checks` are **on** in dev, **off** in release — `debug_assert!`/`checked_*` behave accordingly.
 - `[profile.dev.build-override]` controls build scripts/proc-macros separately (they run on the host).
-- Custom profiles: `[profile.custom]` + `cargo build --profile custom` — `test`/`bench` inherit `release`-ish defaults.
+- Custom profiles: `[profile.custom]` + `cargo build --profile custom` — `test` inherits `dev` defaults, `bench` inherits `release`.

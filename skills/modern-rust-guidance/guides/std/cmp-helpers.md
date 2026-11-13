@@ -48,5 +48,5 @@ All three predate 1.62 (`clamp` 1.50, `total_cmp` 1.62 — before that: `ordered
 - `clamp(min, max)` **panics when `min > max`** (and NaN in float bounds) — validate bounds or use `min().max()` if order isn't guaranteed.
 - `total_cmp` on `-0.0` vs `0.0` orders them (they're `!=` in totalOrder but `==` in `PartialEq`) — usually desired; document when it matters.
 - `min_by_key`/`max_by_key` call the key fn repeatedly — `max_by(|a,b| a.expensive().cmp(&b.expensive()))` is O(n·log n) work either way; `min_by_cached_key` isn't std (itertools).
-- Ties: `min_by`/`max_by` return the **last** max / first min? — `Iterator::max_by` returns the last element on ties, `min_by` the first. Rarely matters; stable for sorting is `sort_by` (stable) vs `sort_unstable_by`.
+- Ties: `max_by` returns the **last** of equal maxima, `min_by` the **first** of equal minima — rarely matters; for sorting it's `sort_by` (stable) vs `sort_unstable_by`.
 - `Ord` vs `PartialOrd`: implement `Ord` only when the totality holds — floats can't (`total_cmp` is the escape hatch, not `impl Ord for f64`).

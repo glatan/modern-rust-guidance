@@ -27,7 +27,7 @@ status: curated
 ## The rules that matter
 
 - `&T: Send` iff `T: Sync` — sharing a reference across threads needs `Sync`.
-- `Rc`/`RefCell`/`UnsafeCell`-ish types are `!Sync`; `Rc`/`Cell` are `!Send` too (Cell is `Send` actually — `Cell` is `Send` but `!Sync`; `RefCell` is `Send` + `!Sync`; `Rc` is `!Send` + `!Sync`).
+- `Rc`/`RefCell`/`UnsafeCell`-ish types are `!Sync`; `Rc` is `!Send` too (`Cell`/`RefCell` are `Send` when `T: Send`, but `!Sync` — cell state can't be shared).
 - `PhantomData<T>` controls variance/drop-check/auto-traits: `PhantomData<T>` = owns `T` (covariant, `Send`/`Sync` inherited); `PhantomData<&'a T>` = borrows `T` for `'a`; `PhantomData<fn() -> T>` = contravariant-and-`Send/Sync`-free pattern for raw pointers.
 
 ```rust
@@ -49,6 +49,6 @@ unsafe impl<T: Sync> Sync for Handle<T> {}
 - `Unpin` is auto for almost everything — `!Unpin` mostly means generators/`self`-referential `Pin<P>` constructions.
 - `Sized` is a default bound — `fn f<T: ?Sized>(x: &T)` accepts slices/`dyn`/unsized; `T: Sized` params are the norm.
 - `Drop` on a type with `PhantomData<T>` changes drop-check behavior (`#[may_dangle]`-adjacent semantics) — PhantomData is how you claim drop ownership for dropck.
-- `PhantomPinned` (1.68) marks self-referential structs `!Unpin`.
+- `PhantomPinned` (1.33) marks self-referential structs `!Unpin`.
 - `auto trait` definitions (`auto trait Foo`) are nightly-only — the auto traits you get are std's fixed set.
-- Library authors: `#[diagnostic::do_not_recommend]` on an impl (1.85) keeps it out of trait-resolution error suggestions — use it for impls that exist for completeness, not for users to call through.
+- Library authors: `#[diagnostic::do_not_recommend]` on an impl (1.78) keeps it out of trait-resolution error suggestions — use it for impls that exist for completeness, not for users to call through.

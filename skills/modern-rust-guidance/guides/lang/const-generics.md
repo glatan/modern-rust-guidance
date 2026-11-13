@@ -55,6 +55,6 @@ struct Fixed<T, N: ArrayLength<T>> { buf: GenericArray<T, N> }
 
 - Only `bool`, `char`, integers (incl. `u8`/`usize`…), and `#[derive(PartialEq, Eq)]` unit structs work as const params — **no floats, no `&'static str`, no user structs** in stable.
 - Param-dependent expressions (`[T; N + 1]`, `{ N * 2 }`) are `generic_const_exprs` — **still unstable**. Work around with `where [(); N + 1]:` tricks or restructure.
-- `min_const_generics` lets you use `N` inside the type (`[T; N]`); expressions that only *mention* generics in argument position (`Foo::<{ N }>`) also work since `generic_const_params`… no — anonymous `const { N }` can't see generics at all (see `inline-const`). Keep `N` uses to positions the type system already allowed.
-- Ordering with lifetimes/types: `fn f<'a, T, const N: usize>` — const params come **last** (error E0770 otherwise… actually they just must follow type params; mix order is `lifetimes, types, consts`).
+- `min_const_generics` lets you use `N` inside the type (`[T; N]`) and pass `N` through in argument position (`Foo::<{ N }>`) — but an anonymous `const { N }` block can't see generics at all (see `inline-const`). Keep `N` uses to positions the type system already allowed.
+- Parameter order: lifetimes first; **type and const params can interleave** — `fn f<const N: usize, T>(x: [T; N])` is legal.
 - Defaults: `struct S<const N: usize = 4>` is allowed (1.59+). `_` inference in const position (`Foo::<{ _ }>`/`foo::<{ _ }>()`) stabilized 1.89 (`generic_arg_infer`) — use it when the literal is obvious from context.

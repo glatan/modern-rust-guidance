@@ -3,7 +3,7 @@ id: never-type
 title: "The never type `!` is stable (and Infallible is now an alias)"
 since: "1.100"
 edition: any
-keywords: [never type, !, diverging, uninhabited, Infallible, Result]
+keywords: [never type, !, diverging, uninhabited, Infallible, AsMut, Result]
 supersedes: [custom Never enums, Infallible workarounds]
 legacy-patterns: ["enum Never {}", "Infallible>"]
 category: lang

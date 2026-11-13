@@ -8,13 +8,13 @@ Guides live at `guides/<category>/<id>.md`.
 
 | id | title | since | edition | keywords |
 |---|---|---|---|---|
-| [never-type](guides/lang/never-type.md) | The never type `!` is stable (and Infallible is now an alias) | 1.100 | any | never type, !, diverging, uninhabited, Infallible, Result |
+| [never-type](guides/lang/never-type.md) | The never type `!` is stable (and Infallible is now an alias) | 1.100 | any | never type, !, diverging, uninhabited, Infallible, AsMut, Result |
 | [let-chains](guides/lang/let-chains.md) | let-chains: if let A && let B (edition 2024 only) | 1.88 | 2024 | let chains, if let, while let, nested if let, refutable, guard |
 | [generics-vs-dyn](guides/lang/generics-vs-dyn.md) | Generics vs dyn Trait — static vs dynamic dispatch selection | 1.86 | any | generics, dyn Trait, trait object, monomorphization, dynamic dispatch, impl Trait, Box<dyn>, vtable |
-| [trait-upcasting](guides/lang/trait-upcasting.md) | Trait upcasting: dyn SubTrait -> dyn SuperTrait | 1.86 | any | trait upcasting, dyn Trait, supertrait, coercion, trait object |
+| [trait-upcasting](guides/lang/trait-upcasting.md) | Trait upcasting: dyn SubTrait -> dyn SuperTrait | 1.86 | any | trait upcasting, upcasting, dyn Trait, supertrait, coercion, trait object |
 | [async-closures](guides/lang/async-closures.md) | async closures and the AsyncFn* traits | 1.85 | any | async closure, AsyncFn, AsyncFnMut, AsyncFnOnce, async fn trait, callback |
 | [marker-traits](guides/lang/marker-traits.md) | Send / Sync / Unpin / Copy / Clone / Sized / PhantomData — the auto-trait map | 1.85 | any | Send, Sync, Unpin, Copy, Clone, Sized, PhantomData, auto traits, marker traits, ?Sized, do_not_recommend, diagnostic |
-| [unsafe-toolkit](guides/lang/unsafe-toolkit.md) | Modern unsafe surface: &raw, NonNull, MaybeUninit, UnsafeCell, provenance | 1.84 | any | unsafe, &raw, addr_of, NonNull, MaybeUninit, UnsafeCell, strict provenance, exposed, without_provenance, assume_init, as_ref_unchecked, as_mut_unchecked, size_of_val_raw, align_of_val_raw, swap_nonoverlapping |
+| [unsafe-toolkit](guides/lang/unsafe-toolkit.md) | Modern unsafe surface: &raw, NonNull, MaybeUninit, UnsafeCell, provenance | 1.84 | any | unsafe, &raw, addr_of, NonNull, MaybeUninit, UnsafeCell, strict provenance, exposed, without_provenance, assume_init, as_ref_unchecked, as_mut_unchecked, size_of_val_raw, align_of_val_raw, swap_nonoverlapping, Box::as_ptr, as_mut_ptr, as_array, as_mut_array, offset_from_unsigned, byte_offset_from_unsigned, with_exposed_provenance |
 | [use-precise-capturing](guides/lang/use-precise-capturing.md) | impl Trait + use<> — precise lifetime/param capture | 1.82 | any | use bound, precise capturing, impl Trait, lifetime capture, RPIT, APIT |
 | [expect-attribute](guides/lang/expect-attribute.md) | #[expect] over #[allow] for temporary lint suppressions | 1.81 | any | expect, allow, lint, suppression, dead_code, clippy, unfulfilled_lint_expectations |
 | [assoc-type-bounds](guides/lang/assoc-type-bounds.md) | Associated type bounds: T: Iterator<Item: Display> | 1.79 | any | associated type bounds, trait bounds, where clause, generics, Item |
@@ -31,34 +31,33 @@ Guides live at `guides/<category>/<id>.md`.
 
 | id | title | since | edition | keywords |
 |---|---|---|---|---|
-| [allocator-api](guides/std/allocator-api.md) | std::alloc::Allocator — custom allocators for Vec/Box | 1.100 | any | allocator, Allocator, Global, System, Box::new_in, Vec::new_in, arena, alloc |
+| [allocator-api](guides/std/allocator-api.md) | std::alloc::Allocator — custom allocators for Vec/Box | 1.100 | any | allocator, Allocator, Global, System, Box::new_in, Vec::new_in, with_capacity_in, try_with_capacity, from_raw_in, from_non_null_in, into_raw_with_allocator, into_non_null_with_allocator, from_raw_parts_in, from_parts_in, into_raw_parts_with_allocator, into_parts_with_allocator, custom allocator, custom allocators, arena, alloc |
 | [conjure-zst](guides/std/conjure-zst.md) | std::mem::conjure_zst — the one true way to conjure ZSTs | 1.100 | any | conjure_zst, ZST, zero-sized, unsafe, transmute, MaybeUninit |
 | [dropguard](guides/std/dropguard.md) | std::mem::DropGuard — run a closure on every exit path | 1.100 | any | DropGuard, RAII, guard, defer, cleanup, rollback, transaction, Drop |
-| [smart-ptr-map](guides/std/smart-ptr-map.md) | Box::map / Rc::map / Arc::map / Box::take — transform the contents | 1.100 | any | Arc::map, Rc::map, Box::map, Box::take, transform, smart pointer |
+| [smart-ptr-map](guides/std/smart-ptr-map.md) | Box::map / Rc::map / Arc::map / Box::take — transform the contents | 1.100 | any | Arc::map, Rc::map, Box::map, Box::take, new_zeroed, new_zeroed_slice, transform, smart pointer |
 | [trim-prefix-suffix](guides/std/trim-prefix-suffix.md) | trim_prefix/trim_suffix vs strip_prefix — know which returns Option | 1.100 | any | trim_prefix, trim_suffix, strip_prefix, strip_suffix, strip_circumfix, str, slice, Path |
-| [vec-new-apis](guides/std/vec-new-apis.md) | Vec::from_fn / from_parts / push_mut — new Vec & deque APIs (1.95–1.100) | 1.100 | any | Vec::from_fn, Vec::from_parts, push_mut, insert_mut, push_front_mut, push_back_mut, VecDeque, LinkedList, array::from_fn, retain_back |
-| [path-absolute](guides/std/path-absolute.md) | path::absolute + fs::set_times — recent std::path/fs additions | 1.99 | any | path::absolute, canonicalize, set_times, FileTimes, PathBuf, relative path |
+| [vec-new-apis](guides/std/vec-new-apis.md) | Vec::from_fn / from_parts / push_mut — new Vec & deque APIs (1.95–1.100) | 1.100 | any | Vec::from_fn, Vec::from_parts, push_mut, insert_mut, push_front_mut, push_back_mut, VecDeque, LinkedList, array::from_fn, retain_back, extract_if, ExtractIf, pop_if, vec::len, vec::capacity, vec::as_ptr, vec::as_mut_ptr, vec::as_slice, vec::as_mut_slice, into_parts, into_raw_parts, into_non_null, from_non_null |
+| [fmt-from-fn](guides/std/fmt-from-fn.md) | fmt::from_fn + fmt::NumBuffer — formatting without impl boilerplate | 1.99 | any | fmt::from_fn, Display, Debug, NumBuffer, formatting, write! |
+| [osstr-paths](guides/std/osstr-paths.md) | OsStr/OsString/Path — non-UTF8 string handling | 1.99 | any | OsStr, OsString, Path, PathBuf, as_encoded_bytes, display, to_str, WTF-8, is_empty, from_utf8_lossy_owned, from_utf16le_lossy, home_dir |
+| [path-absolute](guides/std/path-absolute.md) | path::absolute + fs::set_times — recent std::path/fs additions | 1.99 | any | path::absolute, canonicalize, set_times, set_times_nofollow, FileTimes, PathBuf, relative path |
 | [atomic-ordering](guides/std/atomic-ordering.md) | std::sync::atomic — Ordering selection and the load/store/fetch ops | 1.98 | any | atomic, Ordering, Relaxed, Acquire, Release, AcqRel, SeqCst, fetch_add, compare_exchange, AtomicBool, AtomicUsize |
 | [float-apis](guides/std/float-apis.md) | Float APIs: rounding, mul_add, algebraic_*, consts — the 1.90–1.98 set | 1.98 | any | floor, ceil, round, round_ties_even, trunc, fract, mul_add, algebraic, EULER_GAMMA, GOLDEN_RATIO, float, NaN |
-| [fmt-from-fn](guides/std/fmt-from-fn.md) | fmt::from_fn + fmt::NumBuffer — formatting without impl boilerplate | 1.98 | any | fmt::from_fn, Display, Debug, NumBuffer, formatting, write! |
 | [char-str](guides/std/char-str.md) | char & str methods: is_digit's radix, escapes, char_indices | 1.97 | any | char, is_digit, is_control, is_alphanumeric, to_digit, from_u32, escape_default, escape_debug, char_indices, len_utf8, str |
-| [int-math-helpers](guides/std/int-math-helpers.md) | Integer math helpers: div_ceil, midpoint, ilog, bit_width, next_multiple | 1.97 | any | div_ceil, checked_div_ceil, midpoint, ilog2, ilog10, bit_width, next_multiple_of, next_power_of_two, integer, carrying_add, carrying_mul, checked_signed_diff, sub_signed, unchecked_neg, unchecked_shl, unchecked_shr, is_multiple_of, cast_signed, cast_unsigned, unbounded_shl, unbounded_shr, unbounded |
+| [int-math-helpers](guides/std/int-math-helpers.md) | Integer math helpers: div_ceil, midpoint, ilog, bit_width, next_multiple | 1.97 | any | div_ceil, checked_div_ceil, midpoint, ilog2, ilog10, bit_width, next_multiple_of, next_power_of_two, integer, carrying_add, carrying_mul, checked_signed_diff, sub_signed, unchecked_neg, unchecked_shl, unchecked_shr, is_multiple_of, cast_signed, cast_unsigned, unbounded_shl, unbounded_shr, unbounded, strict_add, strict_sub, strict_abs, strict_add_unsigned, strict_sub_unsigned, strict_add_signed, strict_sub_signed, checked_sub_signed, overflowing_sub_signed, saturating_sub_signed, wrapping_sub_signed, borrowing_sub, carrying_mul_add |
 | [nonzero](guides/std/nonzero.md) | NonZero<T> — niche optimization + the grown-up API | 1.97 | any | NonZero, NonZeroU32, niche optimization, Option<NonZero>, new_unchecked, bit_width, FromStr, from_str_radix |
 | [hint-cold-path](guides/std/hint-cold-path.md) | hint::cold_path — mark unlikely branches without #[cold] fn tricks | 1.95 | any | cold_path, unlikely, branch hint, #[cold], black_box, hint, optimization |
 | [range-module](guides/std/range-module.md) | std::range — Copy, non-iterator range types | 1.95 | any | range, std::range, Range, RangeInclusive, RangeFrom, RangeToInclusive, range::legacy, Copy range, iterator |
-| [slice-apis](guides/std/slice-apis.md) | Slice APIs: first_chunk, chunks_exact, split — the typed-subset toolkit | 1.91 | any | slice, first_chunk, split_first_chunk, chunks_exact, windows, split_at, array_chunks, rchunks |
 | [convert-traits](guides/std/convert-traits.md) | From/Into/TryFrom vs AsRef vs Borrow — conversion trait map | 1.87 | any | From, Into, TryFrom, AsRef, Borrow, Deref, Infallible, identity, conversion |
-| [cstr](guides/std/cstr.md) | c\"...\" literals + CStr/CString helpers | 1.87 | any | CStr, CString, c string literal, FFI, extern, nul, to_str, count_bytes |
-| [osstr-paths](guides/std/osstr-paths.md) | OsStr/OsString/Path — non-UTF8 string handling | 1.87 | any | OsStr, OsString, Path, PathBuf, as_encoded_bytes, display, to_str, WTF-8, is_empty, from_utf8_lossy_owned, from_utf16le_lossy, home_dir |
 | [type-name-any](guides/std/type-name-any.md) | type_name / TypeId / Any + #[track_caller] — reflection-light toolkit | 1.83 | any | type_name, TypeId, Any, downcast_ref, track_caller, Location::caller, std::any |
 | [result-option-combinators](guides/std/result-option-combinators.md) | Option/Result combinator roundup — and the bool bridge | 1.82 | any | Option, Result, combinators, is_some_and, is_none_or, inspect, ok_or_else, map_or, bool |
-| [assert-macros](guides/std/assert-macros.md) | assert! family + todo!/unimplemented!/unreachable! — the right macro for the intent | 1.81 | any | assert, assert_eq, assert_ne, debug_assert, unreachable, todo, unimplemented, panic |
 | [error-trait](guides/std/error-trait.md) | std::error::Error — manual impls, source() chains, request_ref-free design | 1.81 | any | Error trait, source, Display, Debug, error chain, From, std::error, core::error |
-| [fs-exists](guides/std/fs-exists.md) | std::fs::exists — Result-returning existence check | 1.81 | any | fs::exists, Path::exists, file exists, TOCTOU, io::Result |
+| [fs-exists](guides/std/fs-exists.md) | std::fs::exists — Result-returning existence check | 1.81 | any | fs::exists, Path::exists, file exists, TOCTOU, io::Result, File::lock, File::unlock, try_lock, lock_shared |
 | [cell-types](guides/std/cell-types.md) | Cell / RefCell / OnceCell — interior mutability on one thread | 1.80 | any | Cell, RefCell, OnceCell, LazyCell, interior mutability, UnsafeCell, borrow_mut, try_borrow |
 | [lazy-init](guides/std/lazy-init.md) | std::sync::{LazyLock, OnceLock} replaces lazy_static/once_cell | 1.80 | any | static, lazy, LazyLock, OnceLock, LazyCell, OnceCell, global state, initialization |
+| [cstr](guides/std/cstr.md) | c\"...\" literals + CStr/CString helpers | 1.79 | any | CStr, CString, c string literal, FFI, extern, nul, to_str, count_bytes |
+| [mem-ops](guides/std/mem-ops.md) | mem::take / replace / swap / forget / ManuallyDrop — ownership moves that aren't moves | 1.77 | any | mem::take, mem::replace, mem::swap, mem::forget, ManuallyDrop, mem::drop, mem::discriminant, size_of_val, align_of_val, ptr::swap, fn_addr_eq, offset_of |
+| [slice-apis](guides/std/slice-apis.md) | Slice APIs: first_chunk, chunks_exact, split — the typed-subset toolkit | 1.77 | any | slice, first_chunk, split_first_chunk, chunks_exact, windows, split_at, array_chunks, rchunks |
 | [sync-poison](guides/std/sync-poison.md) | Mutex/RwLock poisoning — handle it deliberately | 1.77 | any | Mutex, RwLock, poison, PoisonError, clear_poison, into_inner, lock, unwrap, std::sync::Once, Once |
-| [mem-ops](guides/std/mem-ops.md) | mem::take / replace / swap / forget / ManuallyDrop — ownership moves that aren't moves | 1.75 | any | mem::take, mem::replace, mem::swap, mem::forget, ManuallyDrop, mem::drop, mem::discriminant, size_of_val, align_of_val, ptr::swap, fn_addr_eq, offset_of |
 | [io-error-other](guides/std/io-error-other.md) | io::Error::other — the Other-kind shorthand | 1.74 | any | io::Error, ErrorKind, error conversion, std::io |
 | [io-terminal](guides/std/io-terminal.md) | IsTerminal + stdin().lines() — interactive I/O without crates | 1.70 | any | IsTerminal, is_terminal, stdin lines, atty, TTY, interactive, ErrorKind, io::pipe, PipeReader, PipeWriter, anonymous pipe |
 | [thread-scope](guides/std/thread-scope.md) | thread::scope — borrowing locals across threads, no 'static needed | 1.63 | any | thread::scope, scoped threads, Builder, stack_size, stack size, spawn_scoped, available_parallelism, park, JoinHandle |
@@ -66,8 +65,9 @@ Guides live at `guides/<category>/<id>.md`.
 | [process-exitcode](guides/std/process-exitcode.md) | process::ExitCode / Termination — typed exits, no process::exit sprinkling | 1.61 | any | ExitCode, Termination, main return, process::exit, exit status, Command, env_clear, exit_ok |
 | [cow](guides/std/cow.md) | Cow<'_, T> — borrow-or-own for string/path/slice return types | 1.56 | any | Cow, borrow, clone-on-write, String, str, Path, lifetime |
 | [addr-of](guides/std/addr-of.md) | ptr::addr_of! / addr_of_mut! — raw pointers without &T | 1.51 | any | addr_of, raw pointer, unsafe, packed, uninitialized, field offset, strict provenance |
-| [iterator-toolkit](guides/std/iterator-toolkit.md) | Iterator toolkit: collect::<Result>, partition, fold vs reduce, constructors | 1.51 | any | Iterator, collect, partition, fold, reduce, zip, enumerate, flat_map, try_for_each, iter::from_fn, successors, once_with, chain |
-| [hashmap-entry](guides/std/hashmap-entry.md) | HashMap entry API — single-lookup mutation patterns | 1.42 | any | HashMap, BTreeMap, entry, or_default, and_modify, or_insert, Entry, contains_key |
+| [iterator-toolkit](guides/std/iterator-toolkit.md) | Iterator toolkit: collect::<Result>, partition, fold vs reduce, constructors | 1.51 | any | Iterator, collect, partition, fold, reduce, zip, enumerate, flat_map, try_for_each, iter::from_fn, successors, once_with, chain, next_if_map, next_if_map_mut, Peekable |
+| [hashmap-entry](guides/std/hashmap-entry.md) | HashMap entry API — single-lookup mutation patterns | 1.42 | any | HashMap, BTreeMap, entry, or_default, and_modify, or_insert, Entry, contains_key, insert_entry, VacantEntry, with_hasher |
+| [assert-macros](guides/std/assert-macros.md) | assert! family + todo!/unimplemented!/unreachable! — the right macro for the intent | 1.0 | any | assert, assert_eq, assert_ne, debug_assert, unreachable, todo, unimplemented, panic |
 
 ## edition
 
@@ -92,13 +92,13 @@ Guides live at `guides/<category>/<id>.md`.
 
 | id | title | since | edition | keywords |
 |---|---|---|---|---|
-| [async-runtimes](guides/crates/async-runtimes.md) | Async runtimes: tokio vs smol vs embassy — pick by context | 1.100 | any | tokio, async-std, smol, embassy, async runtime, runtime selection, block_on |
-| [channel-crates](guides/crates/channel-crates.md) | Channels: std::mpsc vs crossbeam vs flume vs tokio::sync | 1.100 | any | channel, mpsc, crossbeam, flume, tokio::sync, broadcast, oneshot, watch |
-| [cli-args](guides/crates/cli-args.md) | CLI arg parsing: clap (derive vs builder) vs the minimal parsers | 1.100 | any | clap, arg parsing, CLI, argh, lexopt, pico-args, structopt, derive |
-| [datetime-crates](guides/crates/datetime-crates.md) | Datetime crates: jiff vs chrono vs time — and when std is enough | 1.100 | any | jiff, chrono, time crate, SystemTime, Instant, Duration, timezone, datetime |
-| [logging-crates](guides/crates/logging-crates.md) | Logging: log facade vs tracing — pick by audience | 1.100 | any | log, tracing, env_logger, tracing-subscriber, logging, eprintln, println |
-| [rand-crate](guides/crates/rand-crate.md) | rand 0.9: rng() / random_range — the API renamed | 1.100 | any | rand, rng, thread_rng, random_range, gen_range, random, Rng, distr, Alphanumeric |
-| [testing-crates](guides/crates/testing-crates.md) | Testing crates: rstest, proptest, insta, criterion, mockall | 1.100 | any | testing, rstest, proptest, insta, criterion, mockall, cargo test, snapshot, property testing, benchmark |
-| [error-crates](guides/crates/error-crates.md) | Error handling crates: thiserror vs anyhow (and the std core) | 1.81 | any | thiserror, anyhow, error handling, Error trait, std::error::Error, Result, eyre, miette |
+| [async-runtimes](guides/crates/async-runtimes.md) | Async runtimes: tokio vs smol vs embassy — pick by context | 1.0 | any | tokio, async-std, smol, embassy, async runtime, runtime selection, block_on |
+| [channel-crates](guides/crates/channel-crates.md) | Channels: std::mpsc vs crossbeam vs flume vs tokio::sync | 1.0 | any | channel, mpsc, crossbeam, flume, tokio::sync, broadcast, oneshot, watch |
+| [cli-args](guides/crates/cli-args.md) | CLI arg parsing: clap (derive vs builder) vs the minimal parsers | 1.0 | any | clap, arg parsing, CLI, argh, lexopt, pico-args, structopt, derive |
 | [crate-replacements](guides/crates/crate-replacements.md) | Legacy crate → std/modern replacement map | 1.0 | any | dependencies, lazy_static, once_cell, structopt, failure, dotenv, scopeguard, chrono, crate selection |
+| [datetime-crates](guides/crates/datetime-crates.md) | Datetime crates: jiff vs chrono vs time — and when std is enough | 1.0 | any | jiff, chrono, time crate, SystemTime, Instant, Duration, timezone, datetime |
+| [error-crates](guides/crates/error-crates.md) | Error handling crates: thiserror vs anyhow (and the std core) | 1.0 | any | thiserror, anyhow, error handling, Error trait, std::error::Error, Result, eyre, miette |
+| [logging-crates](guides/crates/logging-crates.md) | Logging: log facade vs tracing — pick by audience | 1.0 | any | log, tracing, env_logger, tracing-subscriber, logging, eprintln, println |
+| [rand-crate](guides/crates/rand-crate.md) | rand 0.9: rng() / random_range — the API renamed | 1.0 | any | rand, rng, thread_rng, random_range, gen_range, random, Rng, distr, Alphanumeric |
+| [testing-crates](guides/crates/testing-crates.md) | Testing crates: rstest, proptest, insta, criterion, mockall | 1.0 | any | testing, rstest, proptest, insta, criterion, mockall, cargo test, snapshot, property testing, benchmark |
 

@@ -66,4 +66,4 @@ let rest = if line.starts_with("// ") { &line[3..] } else { line };
 
 - **`trim` ≠ `strip` ≠ `trim_start_matches`**: `trim_prefix` removes once and always returns; `strip_prefix` returns `Option`; `trim_start_matches` repeats — `"==x".trim_prefix("=")` is `"=x"`, not `"x"`.
 - `[T]::trim_prefix` takes a slice (`&[T]`/`&[T; N]` via `SlicePattern`), not a scalar — `t.trim_prefix(&[1u8])`, not `&1`.
-- `Path::trim_prefix` returns `&Path` relative-style (`"/a/b"` minus `"/a"` → `"b"`), not `Option` — `strip_prefix` on `Path` (1.7-era) still gives `Option` + component-aware semantics; for real path work prefer `strip_prefix`/`starts_with` since `trim_prefix` is string-level.
+- `Path::trim_prefix` is **component-aware** like `strip_prefix` (`"/a/b"` minus `"/a"` → `"b"`), just returning `&Path` — `Path::strip_prefix` (1.7-era) returns `Result<&Path, StripPrefixError>`, not `Option`.

@@ -11,8 +11,14 @@ SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/skills/${SKILL}"
 
 link() {
     mkdir -p "$1"
-    ln -sfn "$SRC" "$1/${SKILL}"
-    echo "linked  $1/${SKILL} -> $SRC"
+    local dest="$1/${SKILL}"
+    # ln -sfn aborts if dest exists as a real directory (old copy) — clear it.
+    if [ -e "$dest" ] && [ ! -L "$dest" ]; then
+        echo "replacing directory $dest with a symlink"
+        rm -rf "${dest:?}"
+    fi
+    ln -sfn "$SRC" "$dest"
+    echo "linked  $dest -> $SRC"
 }
 
 copy() {
@@ -32,8 +38,9 @@ link "$HOME/.config/devin/skills"
 [ -d "$HOME/.claude" ] && link "$HOME/.claude/skills"
 
 # Devin Desktop on Windows (separate filesystem): copy, not link.
-for base in /mnt/c/Users/*/AppData/Roaming/devin/skills; do
-    [ -d "$base" ] && copy "$base"
+# Glob on `devin` itself — `skills/` may not exist yet on fresh installs.
+for base in /mnt/c/Users/*/AppData/Roaming/devin; do
+    [ -d "$base" ] && copy "$base/skills"
 done
 
 echo "done. re-run after corpus updates to refresh copied locations."

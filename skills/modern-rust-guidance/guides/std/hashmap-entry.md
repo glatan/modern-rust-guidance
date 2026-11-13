@@ -3,7 +3,7 @@ id: hashmap-entry
 title: "HashMap entry API — single-lookup mutation patterns"
 since: "1.42"
 edition: any
-keywords: [HashMap, BTreeMap, entry, or_default, and_modify, or_insert, Entry, contains_key]
+keywords: [HashMap, BTreeMap, entry, or_default, and_modify, or_insert, Entry, contains_key, insert_entry, VacantEntry, with_hasher]
 supersedes: [contains_key + insert double lookups]
 legacy-patterns: ["contains_key(", "map.get_mut(&k).unwrap()", "if !map.contains_key"]
 category: std
@@ -31,7 +31,7 @@ fn counts<'a>(words: &[&'a str]) -> HashMap<&'a str, u32> {
 
 fn merge(m: &mut HashMap<String, u32>, k: String, v: u32) {
     m.entry(k)
-        .and_modify(|e| *e += v) // 1.42 — mutate-if-present
+        .and_modify(|e| *e += v) // 1.26 — mutate-if-present
         .or_insert(v); // else insert
 }
 ```
@@ -49,7 +49,7 @@ if !m.contains_key(&k) {
 
 ## Fallback
 
-The `entry` API is ancient (Rust 1.9); `and_modify` needs 1.42 — before that, match on `Entry::Occupied`/`Vacant`.
+The `entry` API is ancient (`HashMap` 1.0-era; `BTreeMap::entry` 1.42); `and_modify` needs 1.26 — before that, match on `Entry::Occupied`/`Vacant`.
 
 ## Gotchas
 

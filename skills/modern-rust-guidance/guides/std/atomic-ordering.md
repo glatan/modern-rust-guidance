@@ -20,11 +20,11 @@ Shared counters/flags/state words across threads. The API surface is `load`/`sto
 
 | Ordering | Meaning | Reach for it |
 |---|---|---|
-| `Relaxed` | atomic only, no sync edges | pure counters, `is_running` flags |
+| `Relaxed` | atomic only, no sync edges | pure counters, stop flags that carry no data |
 | `Acquire` (load) | reads-after can't reorder before | reader of a produced flag/ptr |
 | `Release` (store) | writes-before can't reorder after | publisher of data+flag |
 | `AcqRel` | Acquire+Release | read-modify-write (`fetch_*`/`swap`) on data |
-| `SeqCst` | total order across all SeqCst ops | proof-of-correctness when unsure; costs the most |
+| `SeqCst` | total order across all SeqCst ops | proof-of-correctness when unsure (usually the priciest on weak-memory targets, but that's a perf heuristic, not a semantic difference) |
 
 ## Modern pattern
 
@@ -56,6 +56,7 @@ let _ = ctr.compare_and_swap(1, 2, Ordering::SeqCst); // deprecated → compare_
 
 ## Gotchas
 
+- **The Relaxed trap**: a flag is only Relaxed-safe when it publishes *nothing* — if the flag says "the data behind me is ready", readers can observe the flag before the data → writer needs `Release`, reader `Acquire` (the publish pattern above).
 - `fetch_add`/`fetch_sub`/etc return the **old** value — `fetch_add(1, _) == 0` means "first".
 - `compare_exchange(expected, new)` — `compare_exchange_weak` may **spuriously fail** (LL/SC loops on ARM): always `loop` on `_weak`.
 - `fetch_update` (1.45) packages the CAS loop: `a.fetch_update(Relaxed, Relaxed, |x| Some(x * 2))`.

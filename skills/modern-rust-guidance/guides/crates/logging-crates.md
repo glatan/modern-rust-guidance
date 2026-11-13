@@ -1,7 +1,7 @@
 ---
 id: logging-crates
 title: "Logging: log facade vs tracing — pick by audience"
-since: "1.100"
+since: "1.0"
 edition: any
 keywords: [log, tracing, env_logger, tracing-subscriber, logging, eprintln, println]
 supersedes: [println! debugging in libraries]

@@ -61,6 +61,6 @@ Rc<RefCell<T>> // when a plain field or &mut restructure would do — ask first
 - **`RefCell` panics are runtime bugs**: `borrow_mut` while a `borrow` lives → panic. `try_borrow*` returns `Result`; `RefCell::replace`/`take` sidestep borrows.
 - Holding a `Ref`/`RefMut` across an `await`/`.borrow()` call chain is the classic panic generator — scope them tightly, or use `RefCell::take`/`with` patterns.
 - `Cell` is `Copy`-values only — `Cell<Vec<T>>` can `take`/`replace` whole contents but can't hand out `&mut` parts.
-- `OnceCell::set` fails if already set (`Result`); `get_or_try_init` exists for fallible init.
+- `OnceCell::set` fails if already set (`Result`); `get_or_try_init` for fallible init is still **unstable** as of 1.100 — hand-roll with `get_or_init` + inner `Result`.
 - `LazyCell` isn't `Sync`-able — for shared lazy values see `lazy-init` (`OnceLock`/`LazyLock` are the `Sync` pair).
 - `UnsafeCell::replace`/`as_ref_unchecked`/`as_mut_unchecked` landed 1.100 — the only legal way to get `&mut`/`&` from `&UnsafeCell` — `Cell`/`RefCell`/`Mutex` are all `UnsafeCell` inside.

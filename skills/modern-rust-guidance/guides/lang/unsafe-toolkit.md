@@ -3,7 +3,7 @@ id: unsafe-toolkit
 title: "Modern unsafe surface: &raw, NonNull, MaybeUninit, UnsafeCell, provenance"
 since: "1.84"
 edition: any
-keywords: [unsafe, &raw, addr_of, NonNull, MaybeUninit, UnsafeCell, strict provenance, exposed, without_provenance, assume_init, as_ref_unchecked, as_mut_unchecked, size_of_val_raw, align_of_val_raw, swap_nonoverlapping]
+keywords: [unsafe, &raw, addr_of, NonNull, MaybeUninit, UnsafeCell, strict provenance, exposed, without_provenance, assume_init, as_ref_unchecked, as_mut_unchecked, size_of_val_raw, align_of_val_raw, swap_nonoverlapping, Box::as_ptr, as_mut_ptr, as_array, as_mut_array, offset_from_unsigned, byte_offset_from_unsigned, with_exposed_provenance]
 supersedes: [&x as *const, mem::uninitialized, ptr::read_unaligned on aligned data]
 legacy-patterns: ["mem::uninitialized", "&x as *const T", "ptr as usize // then back", "assume_init("]
 category: lang
@@ -49,10 +49,11 @@ fn raw_ops(x: &mut u32, init: &mut MaybeUninit<[u32; 4]>) {
 - **`NonNull<T>`** over `*mut T` for "never null" — enables `Option<NonNull>` niche; `NonNull::dangling()` for empty.
 - **Provenance**: `ptr.with_exposed_provenance(addr)`/`without_provenance`/`expose_provenance` (1.84) — int-ptr round-trips lose provenance; `map_addr`/`wrapping_add` on pointers keep it.
 - `(*const T).as_ref_unchecked()`/`(*mut T).as_mut_unchecked()` (1.95) — `&*ptr` spelled as a method, still `unsafe`.
+- `Box::as_ptr`/`Box::as_mut_ptr` (1.98) — raw pointer out of a `Box` **without** consuming it; `into_raw` remains the consuming version.
 - `mem::size_of_val_raw`/`align_of_val_raw` (1.99) — DST metadata questions (`size_of_val` needs `&T`; `_raw` works on raw pointees).
-- `ptr::swap_nonoverlapping(x, y, n)` (1.88) — typed `ptr::swap` for `n` elements; `copy_nonoverlapping` stays the memcpy.
+- `ptr::swap_nonoverlapping(x, y, n)` (1.27, `const` 1.88) — typed `ptr::swap` for `n` elements; `copy_nonoverlapping` stays the memcpy.
 - **`UnsafeCell`** is the only legal interior-mut-through-`&` — `Cell`/`RefCell`/`Mutex` wrap it; `UnsafeCell::as_mut_unchecked` (1.100) replaces `&mut *cell.get()`.
-- **`unsafe_op_in_unsafe_fn`** (edition 2024: deny): `unsafe fn` bodies still need `unsafe {}` blocks — the lint separates "unsafe signature" from "unsafe operations".
+- **`unsafe_op_in_unsafe_fn`** (edition 2024: **warn-by-default**): `unsafe fn` bodies still need `unsafe {}` blocks — the lint separates "unsafe signature" from "unsafe operations".
 - **Valid references**: `&T`/`&mut T` are *always* aliasing-promises — a `&mut` derived from a pointer that aliases another `&` is UB regardless of use.
 
 ## Legacy pattern to avoid
@@ -66,7 +67,7 @@ let p2 = (p as usize + 4) as *mut _;  // provenance lost through the int
 ## Gotchas
 
 - `unsafe` blocks don't make broken code work — they unlock APIs; the *proof obligation* is on you.
-- `#[deny(unsafe_op_in_unsafe_fn)]` in edition 2024 — wrap each unsafe op in `unsafe {}` inside `unsafe fn` bodies; keep blocks tight so safe code can't hide in them.
+- `unsafe_op_in_unsafe_fn` fires (warn) in edition 2024 — wrap each unsafe op in `unsafe {}` inside `unsafe fn` bodies; keep blocks tight so safe code can't hide in them.
 - `MaybeUninit` on arrays: `uninit_array`/`write_slice`/`assume_init_read` family — `spare_capacity_mut` (1.60) hands you `&mut [MaybeUninit<T>]` on Vec.
 - Miri (`cargo miri test`) runs the UB checker — run it on `unsafe` code paths; the sanitizers (`-Zsanitizer`) are nightly-only.
 - `std::ptr` free functions (`read`/`write`/`read_unaligned`/`swap`) operate on raw pointers directly — no `&` materialization.

@@ -1,7 +1,7 @@
 ---
 id: datetime-crates
 title: "Datetime crates: jiff vs chrono vs time — and when std is enough"
-since: "1.100"
+since: "1.0"
 edition: any
 keywords: [jiff, chrono, time crate, SystemTime, Instant, Duration, timezone, datetime]
 supersedes: [chrono as the default pick]

@@ -45,7 +45,7 @@ name = "foo"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-version = "0.1.0" # NOT inheritable
+version.workspace = true # version IS inheritable — or override per-member
 
 [dependencies]
 serde.workspace = true # version+features come from root
@@ -67,7 +67,7 @@ Repeat versions; keep them aligned via `cargo upgrade -w`-style scripts or `carg
 
 ## Gotchas
 
-- **Not inheritable**: `name`, `version`, `description`-ish identity fields stay per-member (`authors`/`license`/`edition`/`rust-version`/`homepage`… are inheritable via `[workspace.package]`).
+- **Not inheritable**: `name` (each member needs its own). Everything else package-ish IS inheritable via `[workspace.package]` — `version`, `description`, `authors`, `keywords`, `categories`, `homepage`, `documentation`, `repository`, `publish`, `readme`, `exclude`/`include`, `edition`, `rust-version`, `license`.
 - `.workspace = true` on a `path` dep resolves **relative to the root** — member-local `path` deps (not inherited) stay member-relative. That's the usual footgun.
 - Features merge: root-declared features are a base set; members add, never remove — same unification rules as normal deps.
 - `[workspace.dependencies]` entries are *templates* — nothing becomes a dependency until a member says `.workspace = true`.

@@ -66,7 +66,7 @@ That `.unwrap()` IS a policy (propagate). The bug is not choosing it deliberatel
 
 - `RwLock` has the same model — `read`/`write`/`try_*` all return `Result<Guard, PoisonError>`.
 - `try_lock`/`try_read` also return `TryLockError::Poisoned` — poison applies to non-blocking paths too.
-- `into_inner()` on `Mutex`/`RwLock` (1.77: `Mutex::into_inner` / `RwLock::into_inner`/`get_mut`) — bypass the lock entirely when you have `&mut`/ownership: `Mutex::into_inner(m) -> LockResult<T>`.
-- Poison propagates through `MutexGuard` drop order — the guard drops, THEN the lock is marked poisoned? No: the *thread* panics while holding the guard → the guard's Drop marks the lock poisoned. Order matters for nested locks.
-- `OnceLock`/`LazyLock` don't poison (no mutation-after-init model); `std::sync::Once` has its own `is_poisoned`/`clear_poison` (1.100 adds `Default` for `Once`).
+- `into_inner()`/`get_mut()` on `Mutex`/`RwLock` (1.6) — bypass the lock entirely when you have `&mut`/ownership: `Mutex::into_inner(m) -> LockResult<T>`.
+- Poison is set by the guard's `Drop` when the *thread unwinds* while holding it — a dropped-in-normal-scope guard never poisons, even if the data changed.
+- `OnceLock`/`LazyLock` don't poison (no mutation-after-init model); `std::sync::Once` has its own `is_poisoned` (1.51) — there's no `Once::clear_poison` (1.100 adds `Default` for `Once`).
 - Cross-thread panic containment belongs to `catch_unwind`/scoped threads — poisoning is about *data* integrity, not error recovery.

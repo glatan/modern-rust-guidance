@@ -16,9 +16,26 @@ use std::process::{Command, ExitCode};
 
 const SKILL_DIR: &str = "skills/modern-rust-guidance";
 const CUTOFF: Version = Version(1, 100, 0);
-const CATEGORIES: &[&str] = &["lang", "std", "edition", "cargo", "clippy", "crates"];
+const CATEGORIES: &[&str] = &["lang", "std", "edition", "cargo", "crates"];
 const EDITIONS: &[&str] = &["any", "2015", "2018", "2021", "2024"];
+const STATUSES: &[&str] = &["curated", "generated"];
 const RELEASES_URL: &str = "https://raw.githubusercontent.com/rust-lang/rust/master/RELEASES.md";
+
+/// Repo root — `cargo run` keeps the *caller's* cwd, so anchor everything to
+/// the manifest dir's parent instead of assuming cwd = repo root.
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .map_or_else(|| PathBuf::from("."), Path::to_path_buf)
+}
+
+fn skill_dir() -> PathBuf {
+    root().join(SKILL_DIR)
+}
+
+fn out_dir() -> PathBuf {
+    root().join("target/xtask")
+}
 
 fn main() -> ExitCode {
     let mut args = env::args().skip(1);
@@ -29,7 +46,10 @@ fn main() -> ExitCode {
     let rest: Vec<String> = args.collect();
     let result = match cmd.as_str() {
         "lint" => cmd_lint(),
-        "index" => cmd_index(rest.iter().any(|a| a == "--check")),
+        "index" => match rest.iter().find(|a| a.as_str() != "--check") {
+            Some(a) => Err(format!("unknown index flag `{a}`")),
+            None => cmd_index(rest.iter().any(|a| a == "--check")),
+        },
         "verify" => cmd_verify(&rest),
         "sync" => cmd_sync(&rest),
         _ => {
@@ -148,6 +168,9 @@ fn parse_guide(path: &Path) -> Result<Guide, String> {
         if line.is_empty() || line.starts_with('#') {
             continue;
         }
+        if line.starts_with(char::is_whitespace) {
+            continue; // indented continuation of a previous value (block-list items)
+        }
         let Some((key, value)) = line.split_once(':') else {
             return Err(format!(
                 "{}: frontmatter line {}: expected `key: value`, got `{line}`",
@@ -171,8 +194,9 @@ fn parse_guide(path: &Path) -> Result<Guide, String> {
             _ => {} // forward-compatible: ignore unknown keys
         }
     }
-    // body starts after "---\n" (4 bytes) + frontmatter + "\n---\n"
-    let body_start_line = 2 + fm.lines().count() + 1;
+    // body starts after "---\n" (line 1) + fm lines + closing "---" line:
+    // body.lines()[0] is the tail of the closing `---` line → line N+2.
+    let body_start_line = fm.lines().count() + 2;
     Ok(Guide {
         path: path.to_path_buf(),
         meta,
@@ -182,7 +206,7 @@ fn parse_guide(path: &Path) -> Result<Guide, String> {
 }
 
 fn discover_guides() -> Result<Vec<Guide>, String> {
-    let dir = Path::new(SKILL_DIR).join("guides");
+    let dir = skill_dir().join("guides");
     let mut guides = vec![];
     let entries = fs::read_dir(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     for entry in entries {
@@ -281,9 +305,25 @@ fn cmd_lint() -> Result<(), String> {
         }
         if m.status.is_empty() {
             problems.push(format!("{}: missing `status` (curated|generated)", at()));
+        } else if !STATUSES.contains(&m.status.as_str()) {
+            problems.push(format!(
+                "{}: bad `status: {}` (curated|generated)",
+                at(),
+                m.status
+            ));
         }
         if g.body.trim().is_empty() {
             problems.push(format!("{}: empty body", at()));
+        }
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    for g in &guides {
+        if !seen.insert(g.meta.id.as_str()) {
+            problems.push(format!(
+                "{}: duplicate id `{}` (must be unique across categories)",
+                g.path.display(),
+                g.meta.id
+            ));
         }
     }
     // INDEX.md freshness is part of lint.
@@ -344,7 +384,7 @@ fn render_index(guides: &[Guide]) -> String {
 }
 
 fn index_path() -> PathBuf {
-    Path::new(SKILL_DIR).join("INDEX.md")
+    skill_dir().join("INDEX.md")
 }
 
 fn index_check() -> Result<(), String> {
@@ -379,44 +419,59 @@ struct Block {
     edition: Option<String>,
     line: usize,
     skipped: bool,
+    expect_fail: bool,
 }
 
 fn extract_blocks(g: &Guide) -> Vec<Block> {
     let mut blocks = vec![];
-    let mut cur: Option<(String, String, usize)> = None; // (info, code, start_line)
+    // (fence length, info string, code, start line) — a fence only closes on a
+    // >= length run of the same char with no trailing info, per CommonMark.
+    let mut cur: Option<(usize, String, String, usize)> = None;
     for (i, line) in g.body.lines().enumerate() {
         let lineno = g.body_start_line + i;
-        let fence = line.trim_start().starts_with("```");
+        let trimmed = line.trim_start();
+        let marker_len = trimmed.chars().take_while(|&c| c == '`').count();
         if cur.is_none() {
-            if fence {
-                let info = line.trim_start().trim_start_matches('`').trim().to_string();
-                cur = Some((info, String::new(), lineno));
+            if marker_len >= 3 {
+                let info = trimmed[marker_len..].trim().to_string();
+                cur = Some((marker_len, info, String::new(), lineno));
             }
             continue;
         }
-        if !fence {
-            let Some((_, code, _)) = &mut cur else {
-                continue;
-            };
-            code.push_str(line);
-            code.push('\n');
+        let closing =
+            marker_len >= cur.as_ref().unwrap().0 && trimmed[marker_len..].trim().is_empty();
+        if !closing {
+            cur.as_mut().unwrap().2.push_str(line);
+            cur.as_mut().unwrap().2.push('\n');
             continue;
         }
-        let (info, code, start) = cur.take().unwrap();
+        let (_, info, code, start) = cur.take().unwrap();
         let mut rust = false;
         let mut edition = None;
         let mut skipped = false;
-        for (j, tok) in info.split(',').enumerate() {
-            let tok = tok.trim();
-            match (j, tok) {
-                (0, "rust" | "rs") => rust = true,
+        let mut expect_fail = false;
+        for (j, tok) in info
+            .split([',', ' ', '\t'])
+            .filter(|t| !t.is_empty())
+            .enumerate()
+        {
+            let lt = tok.to_ascii_lowercase();
+            match (j == 0, lt.as_str()) {
+                (true, "rust" | "rs") => rust = true,
                 (_, "ignore" | "fragment" | "no-compile") => skipped = true,
+                (_, "compile_fail") => expect_fail = true,
                 (_, e) if e.starts_with("edition") => {
-                    edition = Some(
-                        e.trim_start_matches("edition")
-                            .trim_start_matches(['-', ':'])
-                            .to_string(),
-                    )
+                    let v = e
+                        .trim_start_matches("edition")
+                        .trim_start_matches(['-', ':']);
+                    if EDITIONS.contains(&v) {
+                        edition = Some(v.to_string());
+                    } else {
+                        eprintln!(
+                            "{}: unrecognized edition token `{tok}` in fence at line {start}",
+                            g.path.display()
+                        );
+                    }
                 }
                 _ => {}
             }
@@ -427,8 +482,15 @@ fn extract_blocks(g: &Guide) -> Vec<Block> {
                 edition,
                 line: start,
                 skipped,
+                expect_fail,
             });
         }
+    }
+    if let Some((_, info, _, start)) = &cur {
+        eprintln!(
+            "{}: unclosed fence at line {start} (info `{info}`)",
+            g.path.display()
+        );
     }
     blocks
 }
@@ -449,11 +511,17 @@ fn rustc_version(toolchain: Option<&str>) -> Result<Version, String> {
         .arg("--version")
         .output()
         .map_err(|e| format!("failed to run rustc: {e}"))?;
+    if !out.status.success() {
+        return Err(format!(
+            "rustc --version failed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        ));
+    }
     let stdout = String::from_utf8_lossy(&out.stdout);
     let v = stdout
         .split_whitespace()
         .nth(1)
-        .and_then(Version::parse)
+        .and_then(|s| Version::parse(s.split('-').next().unwrap_or(s)))
         .ok_or_else(|| format!("unparseable rustc --version: {stdout}"))?;
     Ok(v)
 }
@@ -465,7 +533,11 @@ fn cmd_verify(args: &[String]) -> Result<(), String> {
     while i < args.len() {
         match args[i].as_str() {
             "--toolchain" => {
-                toolchain = args.get(i + 1).map(String::as_str);
+                toolchain = Some(
+                    args.get(i + 1)
+                        .ok_or("--toolchain needs a toolchain name (e.g. 1.85.0)")?
+                        .as_str(),
+                );
                 i += 1;
             }
             "--strict" => strict = true,
@@ -477,11 +549,12 @@ fn cmd_verify(args: &[String]) -> Result<(), String> {
     let tc_name = toolchain.unwrap_or("default");
     println!("verify: rustc {tc_version} (toolchain `{tc_name}`)");
 
-    let tmp = Path::new("target/xtask/verify");
+    // per-process dir: parallel `cargo xtask verify` runs don't race
+    let tmp = out_dir().join(format!("verify-{}", std::process::id()));
     if tmp.exists() {
-        fs::remove_dir_all(tmp).map_err(|e| e.to_string())?;
+        fs::remove_dir_all(&tmp).map_err(|e| e.to_string())?;
     }
-    fs::create_dir_all(tmp).map_err(|e| e.to_string())?;
+    fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
 
     let guides = discover_guides()?;
     let (mut checked, mut skipped, mut failed) = (0usize, 0usize, vec![]);
@@ -522,12 +595,20 @@ fn cmd_verify(args: &[String]) -> Result<(), String> {
                     "allow",
                 ])
                 .arg("--out-dir")
-                .arg(tmp)
+                .arg(&tmp)
                 .arg(&file)
                 .output()
                 .map_err(|e| e.to_string())?;
-            if out.status.success() {
+            if out.status.success() == !b.expect_fail {
                 checked += 1;
+            } else if b.expect_fail {
+                failed.push(format!(
+                    "{}:{} ({}-{}): marked compile_fail but compiled",
+                    g.path.display(),
+                    b.line,
+                    g.meta.id,
+                    n
+                ));
             } else {
                 let stderr = String::from_utf8_lossy(&out.stderr);
                 failed.push(format!(
@@ -580,7 +661,7 @@ fn cmd_sync(args: &[String]) -> Result<(), String> {
                 i += 1;
             }
             "--file" => {
-                file = args.get(i + 1).map(PathBuf::from);
+                file = Some(PathBuf::from(args.get(i + 1).ok_or("--file needs a path")?));
                 i += 1;
             }
             "--scaffold" => scaffold = true,
@@ -596,7 +677,7 @@ fn cmd_sync(args: &[String]) -> Result<(), String> {
     let items = parse_releases(&text, since);
 
     let guides = discover_guides()?;
-    let corpus: Vec<String> = guides
+    let corpus: Vec<Vec<String>> = guides
         .iter()
         .flat_map(|g| {
             let mut v = vec![g.meta.id.clone(), g.meta.title.clone()];
@@ -604,7 +685,8 @@ fn cmd_sync(args: &[String]) -> Result<(), String> {
             v.extend(g.meta.supersedes.clone());
             v
         })
-        .map(|s| s.to_lowercase())
+        .map(|s| norm_tokens(&s))
+        .filter(|t| !t.is_empty())
         .collect();
 
     let ignore = load_sync_ignore();
@@ -612,20 +694,25 @@ fn cmd_sync(args: &[String]) -> Result<(), String> {
     let mut uncovered = vec![];
     let mut ignored = 0usize;
     for (version, section, bullet) in &items {
-        let hay = bullet.to_lowercase();
-        if ignore.iter().any(|tok| hay.contains(tok.as_str())) {
+        // The corpus has no rustdoc category by design — rustdoc tooling churn
+        // is out of scope for code-writing agents.
+        if section == "rustdoc" {
             ignored += 1;
             continue;
         }
-        let hit = corpus
-            .iter()
-            .any(|k| !k.is_empty() && hay.contains(k.as_str()));
-        if hit {
+        let toks = norm_tokens(bullet);
+        // Coverage check BEFORE the ignore filter — an item matching a guide
+        // keyword is reported covered even if an ignore token also hits.
+        if corpus.iter().any(|kw| kw_matches(kw, &toks, false)) {
             println!("[covered] {version} {section}: {}", short(bullet));
-        } else {
-            println!("[missing] {version} {section}: {}", short(bullet));
-            uncovered.push((version, section, bullet));
+            continue;
         }
+        if ignore.iter().any(|kw| kw_matches(kw, &toks, true)) {
+            ignored += 1;
+            continue;
+        }
+        println!("[missing] {version} {section}: {}", short(bullet));
+        uncovered.push((version, section, bullet));
     }
     println!(
         "\nsync: {} item(s) since {since}, {} uncovered, {} ignored",
@@ -639,43 +726,110 @@ fn cmd_sync(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-/// `sync-ignore.txt` at repo root: one lowercase substring per line;
-/// RELEASES.md bullets containing it are dropped from sync output
-/// (intentionally-uncovered items: intrinsics, compat notes, etc.).
-fn load_sync_ignore() -> Vec<String> {
-    fs::read_to_string("sync-ignore.txt")
-        .map(|s| {
-            s.lines()
-                .map(str::trim)
-                .filter(|l| !l.is_empty() && !l.starts_with('#'))
-                .map(str::to_lowercase)
-                .collect()
-        })
-        .unwrap_or_default()
+/// Tokenize for coverage matching: lowercase, `-`/`/` become spaces, then
+/// split on anything that isn't alphanumeric, `:` or `_` (so `Vec::from_fn`,
+/// `dep:foo`, `cargo::`, `env::home_dir` stay single tokens).
+fn norm_tokens(s: &str) -> Vec<String> {
+    s.to_lowercase()
+        .replace(['-', '/'], " ")
+        .split(|c: char| !(c.is_ascii_alphanumeric() || c == ':' || c == '_'))
+        .map(|t| t.trim_start_matches([':', '_', '*']))
+        .filter(|t| !t.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+/// Does `seg` occur inside `tok` as a whole `::`-delimited chain?
+/// "from_fn" ∈ "vec::from_fn"; "mem::swap" ∈ "std::mem::swap" — but "str" ∉
+/// "abstract" and a 2-char `!` never matches "assert!".
+fn is_segment(seg: &str, tok: &str) -> bool {
+    seg.len() >= 3
+        && (tok == seg
+            || tok.starts_with(&format!("{seg}::"))
+            || tok.ends_with(&format!("::{seg}"))
+            || tok.contains(&format!("::{seg}::")))
+}
+
+/// Does a guide keyword (or ignore line) cover a release bullet's tokens?
+/// Multi-token keywords match as a contiguous token window ("let else" covers
+/// "let-else"). Single tokens: exact match, `::`-segment match in either
+/// direction ("from_fn" covers `Vec::from_fn` and vice versa), or — for
+/// keywords ending in `:` like `dep:`/`cargo::` — a token prefix.
+/// `prefix` additionally allows plain token prefixes ("socketaddrv" ⊂
+/// "socketaddrv4::set_ip"); only the ignore list opts in — guide keywords
+/// must name the API precisely.
+fn kw_matches(kw: &[String], toks: &[String], prefix: bool) -> bool {
+    if kw.is_empty() {
+        return false;
+    }
+    if kw.len() == 1 {
+        let k = &kw[0];
+        if k.ends_with(':') {
+            return toks.iter().any(|t| t.starts_with(k.as_str()));
+        }
+        return toks.iter().any(|t| {
+            t == k
+                || is_segment(k, t)
+                || is_segment(t, k)
+                || (prefix && k.len() >= 4 && t.starts_with(k.as_str()))
+        });
+    }
+    toks.windows(kw.len()).any(|w| w == kw)
+}
+
+/// `sync-ignore.txt` at repo root: one pattern per line, matched with the
+/// same token rules as guide keywords; matching RELEASES.md bullets are
+/// dropped from sync output (intentionally-uncovered items: intrinsics,
+/// compat notes, platform churn, etc.).
+fn load_sync_ignore() -> Vec<Vec<String>> {
+    match fs::read_to_string(root().join("sync-ignore.txt")) {
+        Ok(s) => s
+            .lines()
+            .map(str::trim)
+            .filter(|l| !l.is_empty() && !l.starts_with('#'))
+            .map(norm_tokens)
+            .filter(|t| !t.is_empty())
+            .collect(),
+        Err(e) => {
+            eprintln!("sync-ignore.txt: {e} — ignore filter not applied");
+            vec![]
+        }
+    }
 }
 
 fn fetch_releases() -> Result<PathBuf, String> {
-    let out_path = Path::new("target/xtask/RELEASES.md");
-    if let Some(p) = out_path.parent() {
-        fs::create_dir_all(p).map_err(|e| e.to_string())?;
-    }
+    let out_path = out_dir().join("RELEASES.md");
+    fs::create_dir_all(out_dir()).map_err(|e| e.to_string())?;
     let status = Command::new("curl")
         .args(["-fsSL", RELEASES_URL, "-o"])
-        .arg(out_path)
+        .arg(&out_path)
         .status()
         .map_err(|e| format!("curl: {e}"))?;
     if !status.success() {
         return Err(format!("curl exited with {status}"));
     }
-    Ok(out_path.to_path_buf())
+    Ok(out_path)
+}
+
+fn is_setext_underline(t: &str) -> bool {
+    !t.is_empty() && (t.chars().all(|c| c == '=') || t.chars().all(|c| c == '-'))
 }
 
 fn parse_releases(text: &str, since: Version) -> Vec<(Version, String, String)> {
+    let lines: Vec<&str> = text.lines().collect();
     let mut items = vec![];
     let mut version = Version(0, 0, 0);
     let mut section = String::new();
-    for line in text.lines() {
+    // index of the item a wrapped continuation line should append to
+    let mut last_item: Option<usize> = None;
+    for (i, line) in lines.iter().enumerate() {
         let t = line.trim();
+        if t.is_empty() {
+            continue;
+        }
+        if is_setext_underline(t) {
+            continue; // the line above it was a header
+        }
         let stripped = t.trim_start_matches('#').trim();
         if let Some(v) = stripped
             .strip_prefix("Version ")
@@ -684,6 +838,7 @@ fn parse_releases(text: &str, since: Version) -> Vec<(Version, String, String)> 
         {
             version = v;
             section.clear();
+            last_item = None;
             continue;
         }
         if version < since || version > CUTOFF {
@@ -694,23 +849,30 @@ fn parse_releases(text: &str, since: Version) -> Vec<(Version, String, String)> 
             .find(|(name, _)| stripped.eq_ignore_ascii_case(name))
         {
             section = (*tag).to_string();
+            last_item = None;
             continue;
         }
-        // Any other heading (Compatibility Notes, Internal Changes, ...) or a
-        // bare heading-like line resets the tracked section.
-        let is_heading = t.starts_with('#')
-            || matches!(
-                stripped,
-                "Compatibility Notes" | "Internal Changes" | "Platform Support"
-            );
-        if is_heading {
+        // Any other heading — ATX (`## Misc`) or setext (`Misc` + `-----` on
+        // the next line) — resets the tracked section so its bullets aren't
+        // attributed to the previous section.
+        let next_is_underline = lines
+            .get(i + 1)
+            .map(|n| is_setext_underline(n.trim()))
+            .unwrap_or(false);
+        if t.starts_with('#') || (next_is_underline && !t.starts_with('-')) {
             section.clear();
+            last_item = None;
             continue;
         }
         if let Some(bullet) = t.strip_prefix("- ") {
             if !section.is_empty() {
                 items.push((version, section.clone(), bullet.to_string()));
+                last_item = Some(items.len() - 1);
             }
+        } else if let Some(idx) = last_item {
+            // wrapped continuation of a bullet: fold into the item text
+            items[idx].2.push(' ');
+            items[idx].2.push_str(t);
         }
     }
     items
@@ -755,10 +917,10 @@ fn slug(bullet: &str) -> String {
 }
 
 fn write_skeletons(uncovered: &[(&Version, &String, &String)]) -> Result<(), String> {
-    let dir = Path::new(SKILL_DIR).join("guides/_staging");
+    let dir = skill_dir().join("guides/_staging");
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     for (version, section, bullet) in uncovered {
-        if !matches!(section.as_str(), "lang" | "std" | "cargo") {
+        if !matches!(section.as_str(), "lang" | "std" | "std-api" | "cargo") {
             continue;
         }
         let category = if section.as_str() == "std-api" {
@@ -768,6 +930,7 @@ fn write_skeletons(uncovered: &[(&Version, &String, &String)]) -> Result<(), Str
         };
         let path = dir.join(format!("{}.md", slug(bullet)));
         if path.exists() {
+            eprintln!("scaffold: slug collision, skipped {}", path.display());
             continue;
         }
         let id = path.file_stem().unwrap().to_string_lossy();

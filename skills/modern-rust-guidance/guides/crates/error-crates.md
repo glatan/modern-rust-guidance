@@ -1,7 +1,7 @@
 ---
 id: error-crates
 title: "Error handling crates: thiserror vs anyhow (and the std core)"
-since: "1.81"
+since: "1.0"
 edition: any
 keywords: [thiserror, anyhow, error handling, Error trait, std::error::Error, Result, eyre, miette]
 supersedes: [failure crate, manual Error impls for libs, Box<dyn Error> everywhere]

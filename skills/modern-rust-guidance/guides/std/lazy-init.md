@@ -18,7 +18,7 @@ status: curated
 
 - `LazyLock<T>` — `static` with implicit first-deref init (**1.80**)
 - `OnceLock<T>` — `static` with explicit `set`/`get_or_init` (**1.70**)
-- `LazyCell`/`OnceCell` — the `!Sync` twins for `thread_local!`/single-threaded use (**1.80**)
+- `LazyCell` (**1.80**) / `OnceCell` (**1.70**) — the `!Sync` twins for `thread_local!`/single-threaded use
 
 ## Modern pattern
 

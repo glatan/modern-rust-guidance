@@ -5,7 +5,6 @@
 target feature
 target_feature
 intrinsic
-intrinsics
 tier 3
 tier 2
 llvm
@@ -43,7 +42,6 @@ mips
 sparc
 hexagon
 bpf
-nvptx
 cygwin
 newlib
 musl
@@ -66,7 +64,7 @@ dragonfly
 hurd
 redox
 haiku
-nto
+qnx
 cuda
 rocm
 profile-sample-use
@@ -102,8 +100,6 @@ macro_rules` `expr`
 tt fragment
 
 # extremely narrow APIs we consciously skip
-valist
-c-variadic
 va_list
 ffi::c_str
 encodeWide
@@ -150,6 +146,7 @@ partialeq<cow
 # platform/removal/internal one-offs
 i686
 sse2
+s390x
 polymorphize
 openssl
 rustcdecodable
@@ -158,3 +155,45 @@ sans-serif
 identifiers in search
 smarter filtering
 build.target
+quickack
+socketaddrv
+msg_nosignal
+io::cursor
+
+# compiler/coherence internals — not agent-facing
+cfg predicate
+in coherence
+refunwindsafe
+unsized tuple
+coerce never
+inner attributes
+fusediterator for
+
+# cargo CLI minutiae
+cargo clean
+cargo login
+osc
+sample use
+
+# proc-macro internals & niche address APIs — out of corpus scope
+proc_macro
+ipv4addr::
+ipv6addr::
+socketaddrv4::
+socketaddrv6::
+
+# misc one-offs — compiler diagnostics, internals, doc notes
+grow in place
+escape_debug_ext
+target_has_atomic_primitive_alignment
+byte-by-byte
+generic const parameter
+empty repr
+zpolymorphize
+gnu targets
+
+# trait impl matrix entries & const-promotions — no new guidance needed
+for saturating
+buildhasher
+noop
+*mut t>::replace

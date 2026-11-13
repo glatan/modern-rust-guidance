@@ -1,7 +1,7 @@
 ---
 id: fmt-from-fn
 title: "fmt::from_fn + fmt::NumBuffer — formatting without impl boilerplate"
-since: "1.98"
+since: "1.99"
 edition: any
 keywords: [fmt::from_fn, Display, Debug, NumBuffer, formatting, write!]
 supersedes: [wrapper struct + impl Display for one-off formatting]
@@ -10,7 +10,7 @@ category: std
 status: curated
 ---
 
-# `std::fmt::from_fn` (1.95) and `fmt::NumBuffer` (1.98)
+# `std::fmt::from_fn` (1.93, `const` 1.95) and `fmt::NumBuffer` (reachable 1.99 — the `int_format_into` attribute says 1.98 but the type didn't link into `std::fmt` until 1.99)
 
 ## When this applies
 
@@ -58,14 +58,14 @@ impl fmt::Display for SliceFmt<'_> {
 
 Still correct for a reusable formatter — `from_fn` wins for single-use sites.
 
-## Fallback for older Rust (< 1.95)
+## Fallback for older Rust (< 1.93)
 
 The wrapper-struct approach, or the `itertools`/`displaydoc`-style crates.
 
 ## Gotchas
 
 - The closure signature is `Fn(&mut fmt::Formatter<'_>) -> fmt::Result` — it must return the `write!` results (`?` or final `write!`), not `()`.
-- The returned type is opaque `impl Display + Debug + ...` — it implements several fmt traits at once (Display, Debug, LowerHex, etc.), so it can appear where any of them is expected.
+- The returned `FromFn<F>` implements **only `Debug` + `Display`** — no `LowerHex`/`Octal`/`Pointer`/etc., so it can't fill those trait positions.
 - Capturing borrows: `impl Display + '_` keeps the borrow — same lifetime rules as any `impl Trait`.
 - `NumBuffer` formats **integers only** — the call direction is `n.format_into(&mut buf) -> &str` (the method lives on the integer); floats/strings need the real formatting machinery.
 - Error paths: `from_fn` propagates `fmt::Error` — you can't produce custom error messages out of `Formatter`.

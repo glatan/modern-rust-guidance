@@ -63,4 +63,4 @@ if atty::is(atty::Stream::Stdout) { } // std::io::IsTerminal replaces atty
 - `stdin().lines()` returns `io::Result<String>` per line — map/unwrap deliberately; EOF ends iteration.
 - `stderr` is separate — a piped stdout + terminal stderr is the classic "progress goes to stderr" pattern.
 - `std::io::pipe()` (1.87) gives an anonymous `(PipeReader, PipeWriter)` pair for parent/child IPC — `Command::stdin(Stdio::piped())` covers the common case; `io::pipe` is for custom wiring.
-- `ErrorKind` keeps growing (`QuotaExceeded` 1.85, `CrossesDevices` 1.84, `Deadlock` 1.84, `Unsupported` 1.100 ENOTSUP mapping) — match with a wildcard arm and `io::Error::other` for the rest (see `io-error-other`).
+- `ErrorKind` keeps growing (`QuotaExceeded`/`CrossesDevices` 1.85, `Deadlock` 1.83, ENOTSUP→`Unsupported` mapping refined in 1.100) — match with a wildcard arm and `io::Error::other` for the rest (see `io-error-other`).

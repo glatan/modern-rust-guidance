@@ -3,7 +3,7 @@ id: allocator-api
 title: "std::alloc::Allocator — custom allocators for Vec/Box"
 since: "1.100"
 edition: any
-keywords: [allocator, Allocator, Global, System, Box::new_in, Vec::new_in, arena, alloc]
+keywords: [allocator, Allocator, Global, System, Box::new_in, Vec::new_in, with_capacity_in, try_with_capacity, from_raw_in, from_non_null_in, into_raw_with_allocator, into_non_null_with_allocator, from_raw_parts_in, from_parts_in, into_raw_parts_with_allocator, into_parts_with_allocator, custom allocator, custom allocators, arena, alloc]
 supersedes: [allocator_api2 crate, #[global_allocator] for per-object allocation]
 legacy-patterns: ["allocator_api2::", "#[global_allocator]"]
 category: std

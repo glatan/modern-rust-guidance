@@ -43,7 +43,7 @@ fn demo(opt: Option<u32>, name: Option<String>, res: Result<u32, String>, flag: 
 
 ```rust
 fn bridge(flag: bool, v: u32) -> Option<u32> {
-    // bool <-> Option (then/then_some 1.62, ok_or 1.98):
+    // bool <-> Option (then 1.50 / then_some 1.62, ok_or 1.98):
     flag.then_some(v).filter(|v| *v > 0)
 }
 

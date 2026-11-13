@@ -21,7 +21,7 @@ Character classification, escaping, and per-char iteration — where agents writ
 ```rust
 fn chars(c: char, s: &str) -> (bool, bool, Option<char>, usize) {
     let digit = c.is_digit(10); // takes the RADIX — is_digit(16) for hex
-    let ctrl = c.is_control(); // 1.87 — C0/C1 control codes
+    let ctrl = c.is_control(); // 1.0-era — C0/C1 control codes (const since 1.97)
     let alpha = c.is_alphanumeric(); // Unicode-aware
     let num = c.to_digit(10); // Some(7) for '7', None otherwise
     let _ = (digit, ctrl, alpha, num);
@@ -36,7 +36,7 @@ fn iterate(s: &str) -> impl Iterator<Item = char> + '_ {
 }
 ```
 
-Escapes: `c.escape_default()`/`escape_debug()`/`escape_unicode()` → `Display`-able iterators; `str::escape_debug_ext` internals got Unicode-17 fixes (1.99).
+Escapes: `c.escape_default()`/`escape_debug()`/`escape_unicode()` → `Display`-able iterators (the extended `escape_debug_ext` arg-form stays internal/unstable — don't reach for it).
 
 ## Legacy pattern to avoid
 
@@ -54,4 +54,4 @@ for (i, c) in s.chars().enumerate() { } // i is a CHAR count — char_indices gi
 - `char::from_u32(n)` → `Option<char>` (surrogates rejected); `char::from_digit(digit, radix)` for the reverse of `to_digit`.
 - `char_indices` offsets are byte positions — slice with them: `&s[..offset]` is valid.
 - `is_ascii()`/`is_ascii_alphanumeric`/etc on `char` check the ASCII subset; the non-prefixed `is_*` are Unicode-aware — pick deliberately.
-- `escape_debug_ext`/`escape_debug` for repr-style output (`'\n'` → `\n`) — debug-formatting user input is `{:?}` on `&str`, which handles this.
+- `escape_debug`/`escape_default` for repr-style output (`'\n'` → `\n`) — debug-formatting user input is `{:?}` on `&str`, which handles this.

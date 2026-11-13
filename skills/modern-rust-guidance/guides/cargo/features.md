@@ -27,8 +27,8 @@ rayon = { version = "1", optional = true }
 default = []
 # dep: makes `serde` an impl detail — no implicit `serde` feature leaks:
 serde-impl = ["dep:serde"]
-# weak dep: enable rayon's `serde` only if rayon itself is on:
-parallel = ["dep:rayon", "serde-impl?/serde"]
+# weak dep: enable rayon's own `serde` feature only if rayon itself is on:
+parallel = ["dep:rayon", "rayon?/serde"]
 full = ["serde-impl", "parallel"]
 ```
 

@@ -44,12 +44,12 @@ Process-wide env mutation races with readers in other threads → genuinely unsa
 
 ## Other 2024 landmines
 
-- **`unsafe_op_in_unsafe_fn`** is now warn-by-default→deny in 2024? It's `deny` in 2024: `unsafe fn` bodies no longer grant an implicit `unsafe {}` block — wrap the unsafe ops explicitly.
+- **`unsafe_op_in_unsafe_fn`** is warn-by-default in 2024: `unsafe fn` bodies no longer grant an implicit `unsafe {}` block — wrap the unsafe ops explicitly (deny it crate-wide via `#![deny(unsafe_op_in_unsafe_fn)]` or `[lints]`).
 - **`tail_expr_drop_order`** (1.90): drop order of temporaries in tail expressions changed in 2024 — `RefCell` borrows in tail position can now panic where they silently worked before.
 - **`impl Trait` lifetime capture**: captures all in-scope lifetimes — see `use-precise-capturing`.
 - **`gen` is a reserved keyword** (generator syntax incoming) — rename `gen` bindings/modules.
 - **`if let` temporary scope**: temporaries in `if let` scrutinees drop before the `else` branch in 2024 — subtle `MutexGuard`/`RefMut` behavior change.
-- **`expr_2021` match ergonomics**? no — match ergonomics *restrictions* tightened: `mut` on binding-mode-reference mixing is an error in 2024 (`binding_modifier` rework).
+- **Match ergonomics restrictions** tightened (the `binding_modifier` rework, not `expr_2021`): `mut` on binding-mode-reference mixing is an error in 2024.
 - **`never_type` fallback**: `!`-inferring positions now fail loudly instead of silently falling back to `()`.
 
 ## Fallback

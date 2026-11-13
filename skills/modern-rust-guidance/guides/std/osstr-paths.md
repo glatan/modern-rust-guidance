@@ -1,7 +1,7 @@
 ---
 id: osstr-paths
 title: "OsStr/OsString/Path — non-UTF8 string handling"
-since: "1.87"
+since: "1.99"
 edition: any
 keywords: [OsStr, OsString, Path, PathBuf, as_encoded_bytes, display, to_str, WTF-8, is_empty, from_utf8_lossy_owned, from_utf16le_lossy, home_dir]
 supersedes: [to_str().unwrap() on user paths, lossy everywhere]
@@ -40,7 +40,7 @@ fn round_trip(b: &[u8]) -> OsString {
 }
 ```
 
-`OsStr::to_str` (1.87 — `Option<&str>` without `str::from_utf8` on bytes), `os_str.display()` (1.87), `Path::file_prefix`, `Path::is_empty` (1.98).
+`OsStr::to_str` (1.0-era — `Option<&str>` without `str::from_utf8` on bytes), `os_str.display()`/`os_str::Display`/`OsString::display` (1.87), `Path::file_prefix`, `Path::is_empty` (1.98).
 
 Decoding bytes → `String` lossily: `String::from_utf8_lossy_owned(Vec<u8>) -> String` (1.99 — consumes the buffer; vs `String::from_utf8_lossy(&[u8]) -> Cow`), `String::from_utf16le_lossy`/`from_utf16be_lossy` (1.98 — endianness made explicit, vs `from_utf16_lossy` platform-endian pairs).
 

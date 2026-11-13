@@ -1,7 +1,7 @@
 ---
 id: slice-apis
 title: "Slice APIs: first_chunk, chunks_exact, split — the typed-subset toolkit"
-since: "1.91"
+since: "1.77"
 edition: any
 keywords: [slice, first_chunk, split_first_chunk, chunks_exact, windows, split_at, array_chunks, rchunks]
 supersedes: [manual len checks + indexing, itertools chunks]
@@ -20,7 +20,7 @@ Parsing fixed headers, batching, sliding windows — typed access without index 
 
 ```rust
 fn parse(pkt: &[u8]) -> Option<([u8; 4], &[u8])> {
-    let (magic, rest): (&[u8; 4], &[u8]) = pkt.split_first_chunk()?; // 1.91
+    let (magic, rest): (&[u8; 4], &[u8]) = pkt.split_first_chunk()?; // 1.77
     Some((*magic, rest))
 }
 
@@ -44,7 +44,7 @@ if pkt.len() >= 4 {
 }
 ```
 
-## Fallback for older Rust (< 1.91)
+## Fallback for older Rust (< 1.77)
 
 `split_first_chunk` → `split_at(N)` + `try_into()` for the array view; `first_chunk` → `s.get(..N).and_then(TryInto::try_into)` or `slice::array_chunks` — wait, `array_chunks` (the `[u8; N]` iterator) is **unstable**; `try_into().ok()` on `&s[..N]` is the stable path.
 

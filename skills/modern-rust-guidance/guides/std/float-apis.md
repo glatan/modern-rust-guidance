@@ -53,7 +53,7 @@ All names predate the version column except the newest (`round_ties_even`/`algeb
 
 ## Gotchas
 
-- `round()` is half-**away-from-zero** — `round_ties_even` (1.90) is the IEEE ties-to-even; they differ exactly at `.5`.
+- `round()` is half-**away-from-zero** — `round_ties_even` (1.77, `const` 1.90) is the IEEE ties-to-even; they differ exactly at `.5`.
 - `fract()` keeps the sign: `(-1.5f64).fract()` == `-0.5` — `x - x.trunc()`, not `x - x.floor()`.
 - `algebraic_*` (add/sub/mul/div/rem) = **strict IEEE evaluation** — forbids reassociation/FMA-contraction; use in numerically-sensitive or cross-platform-deterministic code, not for speed (it can be slower).
 - `mul_add` = `a*b+c` with one rounding — different result than `a*b+c` sometimes; don't swap them mid-refactor of golden tests.

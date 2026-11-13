@@ -5,7 +5,7 @@ since: "1.51"
 edition: any
 keywords: [addr_of, raw pointer, unsafe, packed, uninitialized, field offset, strict provenance]
 supersedes: [&x as *const _, &mut x as *mut _ for projection]
-legacy-patterns: ["as *const", "as *mut", "&raw const"]
+legacy-patterns: ["as *const", "as *mut", "&x as *const"]
 category: std
 status: curated
 ---

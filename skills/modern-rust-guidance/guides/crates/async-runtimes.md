@@ -1,7 +1,7 @@
 ---
 id: async-runtimes
 title: "Async runtimes: tokio vs smol vs embassy — pick by context"
-since: "1.100"
+since: "1.0"
 edition: any
 keywords: [tokio, async-std, smol, embassy, async runtime, runtime selection, block_on]
 supersedes: [async-std for new projects]
@@ -40,8 +40,8 @@ Runtime-dependent APIs that DO force a choice: `tokio::spawn`, `tokio::fs`, time
 ## Gotchas
 
 - `tokio` features are off-by-default-ish — `rt`, `macros`, `net`, `fs`, `time`, `sync`, `full`; start `features = ["full"]` for apps, pare down for libs.
-- `tokio::main` flavors: `flavor = "current_thread"` (single-threaded, `!Send` futures OK) vs default multi-thread (needs `Send`).
-- Sync code in async contexts blocks the executor — `tokio::task::spawn_blocking` for CPU/FS-heavy work; `block_in_place` inside `current_thread` only.
+- `tokio::main` flavors: `flavor = "current_thread"` (single-threaded) vs default multi-thread. `tokio::spawn` requires `Send` futures on **both** flavors — `!Send` work needs `tokio::task::LocalSet`/`spawn_local`.
+- Sync code in async contexts blocks the executor — `tokio::task::spawn_blocking` for CPU/FS-heavy work; `block_in_place` requires the multi-thread runtime (it **panics** on `current_thread`).
 - `smol`/`futures-lite` — much smaller dep tree; `smol::block_on` drives everything; `async-net`/`async-fs` for IO.
 - Mixing runtimes: tokio + a foreign driver deadlocks/timeouts — bridge via `tokio::task::spawn_blocking` or `futures::executor` only at edges.
 - `poll_fn` (std, 1.64) + `Waker` for hand-rolled futures; `std::pin::pin!` (1.68) pins an `async {}` for `select!`-style joins.

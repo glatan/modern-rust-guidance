@@ -22,7 +22,7 @@ Before suggesting anything, read the project's toolchain floor:
 
 Rules that follow from the baseline:
 
-- A guide's `since` is the first stable release with the feature. If `since` > project MSRV, you MUST use the guide's **Fallback** section instead of the modern pattern, or ask before bumping MSRV.
+- A guide's `since` is the first stable release that covers **everything in it** — roundup guides label each item's version inline. If `since` > project MSRV, apply only the items labeled ≤ your MSRV and use the **Fallback** section for the rest; if there is no Fallback, the older pattern is just what the item supersedes. Never emit an API newer than the project's MSRV without saying so.
 - A guide with `edition: 2024` only applies to edition-2024 crates. On edition ≤ 2021, use its fallback — even when rustc is new. (`let-chains` is the canonical example: needs both ≥1.88 AND edition 2024.)
 - Never suggest nightly/unstable features. The corpus cutoff is Rust 1.100.0; do not hallucinate newer APIs.
 
@@ -30,7 +30,7 @@ Rules that follow from the baseline:
 
 `INDEX.md` (next to this file) is a table of `id | title | since | edition | keywords`. Select only the guides matching your task (usually 1–5) and read them at `guides/<category>/<id>.md`. Do not read the whole guides tree.
 
-Categories: `lang` (syntax/semantics), `std` (library APIs), `edition` (edition-2024 migration), `cargo` (manifest/tooling), `clippy` (lint setup), `crates` (dependency selection).
+Categories: `lang` (syntax/semantics), `std` (library APIs), `edition` (edition-2024 migration), `cargo` (manifest/tooling), `crates` (dependency selection).
 
 ### Step 3. Apply, then let the toolchain arbitrate
 
@@ -50,4 +50,4 @@ Before adding a crate, check `guides/crates/` — many legacy crates are superse
 
 ## Safety
 
-`unsafe` guidance lives in `guides/lang/` (`unsafe-toolkit`, `addr-of`), `guides/std/` (`UnsafeCell` APIs, `DropGuard`), and `guides/edition/` (`unsafe_op_in_unsafe_fn`, `#[unsafe(...)]` attrs). Never suppress an unsafe-related lint without noting the invariant it protected.
+`unsafe` guidance lives in `guides/lang/` (`unsafe-toolkit`), `guides/std/` (`addr-of`, `UnsafeCell` APIs, `DropGuard`), and `guides/edition/` (`unsafe_op_in_unsafe_fn`, `#[unsafe(...)]` attrs). Never suppress an unsafe-related lint without noting the invariant it protected.

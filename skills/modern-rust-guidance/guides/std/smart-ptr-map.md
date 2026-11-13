@@ -3,7 +3,7 @@ id: smart-ptr-map
 title: "Box::map / Rc::map / Arc::map / Box::take — transform the contents"
 since: "1.100"
 edition: any
-keywords: [Arc::map, Rc::map, Box::map, Box::take, transform, smart pointer]
+keywords: [Arc::map, Rc::map, Box::map, Box::take, new_zeroed, new_zeroed_slice, transform, smart pointer]
 supersedes: [Arc::new(transform(&*arc)), Box::new(f(*boxed))]
 legacy-patterns: ["Rc::new(f(&*rc))", "Box::new(transform(*boxed))"]
 category: std
@@ -52,6 +52,8 @@ fn recycle(b: Box<u32>) -> (u32, Box<MaybeUninit<u32>>) {
 }
 ```
 
+`Box::new_zeroed()`/`Rc::new_zeroed()` (1.92) allocate pre-zeroed memory — pair with `assume_init` for FFI buffers and large POD structs where zero is a valid bit pattern.
+
 ## Legacy pattern to avoid
 
 ```rust,ignore
@@ -61,7 +63,7 @@ let b2 = Box::new(b.len()); // Box::map says it in one step
 
 ## Fallback for older Rust (< 1.100)
 
-Exactly those: `Arc::new(f(&arc))`, `Box::new(f(*b))`, `Box::into_inner` (1.90) to drop the allocation.
+Exactly those: `Arc::new(f(&arc))`, `Box::new(f(*b))`, or `*b` to move the value out (`Box::into_inner` is still unstable — deref-move does it).
 
 ## Gotchas
 

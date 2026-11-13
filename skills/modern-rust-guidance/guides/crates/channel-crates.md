@@ -1,7 +1,7 @@
 ---
 id: channel-crates
 title: "Channels: std::mpsc vs crossbeam vs flume vs tokio::sync"
-since: "1.100"
+since: "1.0"
 edition: any
 keywords: [channel, mpsc, crossbeam, flume, tokio::sync, broadcast, oneshot, watch]
 supersedes: [std::sync::mpsc as the only option]

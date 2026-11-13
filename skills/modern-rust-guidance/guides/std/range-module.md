@@ -32,7 +32,7 @@ fn expanded(r: Range<i32>) -> Vec<i32> {
 }
 ```
 
-Types: `Range`, `RangeInclusive`, `RangeFrom`, `RangeToInclusive` (`std::range` / `core::range`, iterators at `*Iter`). Build via `Range::from(0..5)` / `RangeInclusive::from(1..=3)` — there is no `::new`.
+Types: `Range`, `RangeInclusive`, `RangeFrom`, `RangeTo`, `RangeToInclusive`, `RangeFull` (`std::range` / `core::range`, iterators at `*Iter`; `RangeTo`/`RangeFull` re-exports arrived 1.98). Build via `Range::from(0..5)` / `RangeInclusive::from(1..=3)` — there is no `::new`.
 
 ## Legacy pattern to avoid
 

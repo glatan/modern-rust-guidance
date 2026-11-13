@@ -33,7 +33,7 @@ Before `cargo add` — and when touching a `Cargo.toml` that accumulated deps ov
 | `time` vs `chrono` confusion | `jiff` for new code; keep whichever exists | jiff (2024) is the modern default; don't mix two date libs. |
 | `async-std` | `tokio` or `smol` | Effectively archived upstream. |
 | `parking_lot` | `std::sync::Mutex`/`RwLock` (usually) | std caught up for common cases; parking_lot still valid for its extra APIs (`lock` without poison). Keep if already used deliberately. |
-| `itertools` | check std first, keep if genuinely needed | Many patterns now std (`array_chunks`, `map_while`, `intersperse`-ish). Still legitimate for the long tail. |
+| `itertools` | check std first, keep if genuinely needed | `map_while`/`intersperse`-ish patterns are std; but slice `array_chunks`/`next_chunk`/`map_windows` are **still unstable** (see `slice-apis`) — itertools stays for those. |
 | `mem::replace(&mut x, _)` | `mem::take(&mut x)` / `mem::replace(x, new)` | `take` needs `Default`; both in std forever — the legacy is forgetting they exist. |
 | `extern crate`, `try!` | nothing / `?` | Pre-2018 artifacts; `cargo fix` removes them. |
 

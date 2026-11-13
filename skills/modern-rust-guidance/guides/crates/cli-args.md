@@ -1,7 +1,7 @@
 ---
 id: cli-args
 title: "CLI arg parsing: clap (derive vs builder) vs the minimal parsers"
-since: "1.100"
+since: "1.0"
 edition: any
 keywords: [clap, arg parsing, CLI, argh, lexopt, pico-args, structopt, derive]
 supersedes: [structopt crate, manual env::args parsing for non-trivial CLIs]

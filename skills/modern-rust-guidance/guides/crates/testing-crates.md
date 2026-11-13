@@ -1,7 +1,7 @@
 ---
 id: testing-crates
 title: "Testing crates: rstest, proptest, insta, criterion, mockall"
-since: "1.100"
+since: "1.0"
 edition: any
 keywords: [testing, rstest, proptest, insta, criterion, mockall, cargo test, snapshot, property testing, benchmark]
 supersedes: [macro_rules-generated test tables, external test frameworks]

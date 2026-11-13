@@ -3,7 +3,7 @@ id: path-absolute
 title: "path::absolute + fs::set_times — recent std::path/fs additions"
 since: "1.99"
 edition: any
-keywords: [path::absolute, canonicalize, set_times, FileTimes, PathBuf, relative path]
+keywords: [path::absolute, canonicalize, set_times, set_times_nofollow, FileTimes, PathBuf, relative path]
 supersedes: [canonicalize for non-existent paths, cwd.join normalization]
 legacy-patterns: ["fs::canonicalize", "env::current_dir().join("]
 category: std

@@ -1,7 +1,7 @@
 ---
 id: assert-macros
 title: "assert! family + todo!/unimplemented!/unreachable! — the right macro for the intent"
-since: "1.81"
+since: "1.0"
 edition: any
 keywords: [assert, assert_eq, assert_ne, debug_assert, unreachable, todo, unimplemented, panic]
 supersedes: [panic! for invariant checks, unimplemented! for scaffolding]
@@ -32,7 +32,7 @@ fn check(v: &[i32]) {
     assert!(!v.is_empty(), "empty input"); // always on — invariant
     assert_eq!(v.len(), 3, "expected 3, got {}", v.len()); // diffs in the message
     debug_assert!(v[0] > 0, "dev-only check"); // stripped in release
-    debug_assert_ne!(v[0], v[1], "dup head"); // 1.81 has _ne/_eq families
+    debug_assert_ne!(v[0], v[1], "dup head"); // _ne/_eq families are ancient too
 }
 ```
 

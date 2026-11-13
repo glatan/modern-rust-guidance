@@ -54,7 +54,7 @@ Undeclared `rustc-cfg` → `unexpected_cfgs` warnings (1.80+ lint) — `check-cf
 - `cargo:` and `cargo::` are interchangeable **for pre-1.77 keys** — mixing is legal; pick `cargo::` for new code so `check-cfg`/`warning`/`metadata` don't surprise.
 - `cargo::rustc-check-cfg=cfg(name)` accepts `cfg(name, values("v1","v2"))` — declare value sets for feature-y cfgs.
 - `rerun-if-changed` on a missing file = always rerun → slow builds; `rerun-if-env-changed` covers env-driven codegen.
-- `cargo::warning=` (1.77) — build warnings that surface without failing; `cargo::error=`? doesn't exist — panic! for hard fails.
+- `cargo::warning=` (1.77) — build warnings that surface without failing; there's no `cargo::error=` — panic! for hard fails.
 - `cargo::metadata KEY=VALUE` — pass values to dependent crates' build scripts via `DEP_<PKG>_<KEY>` env.
 - Links to system libs: `cargo::rustc-link-lib`, `rustc-link-search`, plus `pkg-config`/`cc` crates for real C builds — don't hand-roll `-L` logic.
 - `links = "..."` in Cargo.toml makes the build script the sole owner of that native dep — required for native-linking scripts.

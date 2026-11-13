@@ -3,7 +3,7 @@ id: trait-upcasting
 title: "Trait upcasting: dyn SubTrait -> dyn SuperTrait"
 since: "1.86"
 edition: any
-keywords: [trait upcasting, dyn Trait, supertrait, coercion, trait object]
+keywords: [trait upcasting, upcasting, dyn Trait, supertrait, coercion, trait object]
 supersedes: ["as_super(&self) -> &dyn Super methods", "enum wrappers"]
 legacy-patterns: ["fn as_display", "&dyn Any + downcast", "trait Super: Sub"]
 category: lang

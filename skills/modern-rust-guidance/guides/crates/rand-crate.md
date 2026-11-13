@@ -1,7 +1,7 @@
 ---
 id: rand-crate
 title: "rand 0.9: rng() / random_range — the API renamed"
-since: "1.100"
+since: "1.0"
 edition: any
 keywords: [rand, rng, thread_rng, random_range, gen_range, random, Rng, distr, Alphanumeric]
 supersedes: [thread_rng(), gen_range(), rand::random for all sampling]
@@ -14,7 +14,7 @@ status: curated
 
 ## When this applies
 
-Training data teaches `thread_rng().gen_range(..)` — **that API is gone in rand 0.9** (2025-01). This is one of the biggest name-rot cases in the ecosystem.
+Training data teaches `thread_rng().gen_range(..)` — **renamed in rand 0.9** (2025-01). Old names still compile as `#[deprecated]` (warnings, not errors) — upgrade is soft, but new code should use the new names. This is one of the biggest name-rot cases in the ecosystem.
 
 ## Modern pattern
 
@@ -31,7 +31,7 @@ let n: u32 = rng.random_range(1..=100); // was: gen_range(1..=100)
 let b: bool = rng.random();         // was: gen() for values
 let shuffled = {
     let mut v = vec![1, 2, 3];
-    v.shuffle(&mut rng);            // SliceRandom — unchanged
+    v.shuffle(&mut rng);            // shuffle stays on SliceRandom
     v
 };
 ```
@@ -52,8 +52,8 @@ let shuffled = {
 ## Legacy pattern to avoid
 
 ```rust,ignore
-let mut rng = rand::thread_rng(); // E0425 on rand 0.9
-let x = rng.gen_range(0..10);     // method gone
+let mut rng = rand::thread_rng(); // compiles but deprecated on 0.9
+let x = rng.gen_range(0..10);     // deprecated → random_range()
 ```
 
 ## Gotchas
@@ -63,4 +63,4 @@ let x = rng.gen_range(0..10);     // method gone
 - `IndexedRandom` for slices (`choose`/`choose_multiple`); `IteratorRandom` for iterators — the trait split is the subtle API change.
 - `no_std`: `rand` with `default-features = false` + `small_rng` — `rand_core` traits are `no_std`-native.
 - Seeded reproducibility: `StdRng::seed_from_u64(n)` / `SmallRng::seed_from_u64` — `rand::SeedableRng` import needed.
-- Non-uniform sampling: `rand_distr` crate (`Normal`, `WeightedIndex`) — separate crate, `distr` module in `rand` covers uniform only.
+- Non-uniform sampling: `rand::distr` covers uniform + `weighted::WeightedIndex` + `Bernoulli`; the `rand_distr` crate is only needed for `Normal`/`LogNormal`/`Exp`-family distributions.
