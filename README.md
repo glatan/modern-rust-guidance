@@ -4,6 +4,12 @@ Keep your coding agent up to date with **modern Rust** — an agent-skill port o
 [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance)
 for the Rust toolchain. Coverage: **stable Rust ≤ 1.100.0** (explicit cutoff; nightly excluded).
 
+Release-note coverage is exhaustive for **1.85 → 1.100** (`cargo xtask sync` reports
+0 uncovered, 142 intentionally ignored as non-guidance). Older versions are curated
+only where they remain mistake-prone (`let-else`, `Cow`, entry API, …) — we do not
+backfill release notes systematically; add older guides when you observe an agent
+actually getting them wrong.
+
 The skill steers agents away from legacy patterns (`lazy_static`, `#[allow]` rot, nested
 if-let pyramids, crate soup) and toward stabilized capabilities (`!`, `LazyLock`,
 `DropGuard`, `Allocator`, `let`-chains, `[lints.cargo]`, …), gated by the project's actual
@@ -16,11 +22,11 @@ skills/modern-rust-guidance/
 ├── SKILL.md            # workflow: detect MSRV/edition → pick from INDEX → apply → disclose
 ├── INDEX.md            # generated table: id | title | since | edition | keywords
 └── guides/
-    ├── lang/           # never-type, let-chains, let-else, format-args-capture, ...
-    ├── std/            # lazy-init, dropguard, allocator-api, conjure-zst
-    ├── edition/        # edition-2024 migration map
-    ├── cargo/          # [lints] tables, min-publish-age
-    └── crates/         # legacy crate → std/modern replacement map
+    ├── lang/           # never-type, let-chains, RPITIT, matches!, unsafe-toolkit, ...
+    ├── std/            # lazy-init, iterator-toolkit, range-module, atomics, cells, ...
+    ├── edition/        # edition-2024 map + hard-error details (unsafe attrs, env)
+    ├── cargo/          # lints tables, workspace inheritance, features, build.rs, profiles
+    └── crates/         # selection: thiserror/anyhow, rand 0.9, tokio, channels, testing
 xtask/                  # maintenance pipeline (zero-dep, edition 2024)
 ```
 
