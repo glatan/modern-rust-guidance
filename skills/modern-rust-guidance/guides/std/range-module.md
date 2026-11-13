@@ -3,7 +3,7 @@ id: range-module
 title: "std::range — Copy, non-iterator range types"
 since: "1.95"
 edition: any
-keywords: [range, std::range, Range, RangeInclusive, Copy range, iterator]
+keywords: [range, std::range, Range, RangeInclusive, RangeFrom, RangeToInclusive, range::legacy, Copy range, iterator]
 supersedes: [storing ops::Range fields, custom RangePair structs]
 legacy-patterns: ["std::ops::Range // stored in structs", "core::ops::RangeInclusive // as a value"]
 category: std

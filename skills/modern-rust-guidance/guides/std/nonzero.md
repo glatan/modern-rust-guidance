@@ -3,7 +3,7 @@ id: nonzero
 title: "NonZero<T> — niche optimization + the grown-up API"
 since: "1.97"
 edition: any
-keywords: [NonZero, NonZeroU32, niche optimization, Option<NonZero>, new_unchecked, bit_width, FromStr]
+keywords: [NonZero, NonZeroU32, niche optimization, Option<NonZero>, new_unchecked, bit_width, FromStr, from_str_radix]
 supersedes: [u32+assert_ne!(0), sentinel 0/MAX values]
 legacy-patterns: ["if x == 0", "x.checked_sub(1).map(", "Option<NonZero"]
 category: std

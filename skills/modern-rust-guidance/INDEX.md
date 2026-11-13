@@ -13,8 +13,8 @@ Guides live at `guides/<category>/<id>.md`.
 | [generics-vs-dyn](guides/lang/generics-vs-dyn.md) | Generics vs dyn Trait — static vs dynamic dispatch selection | 1.86 | any | generics, dyn Trait, trait object, monomorphization, dynamic dispatch, impl Trait, Box<dyn>, vtable |
 | [trait-upcasting](guides/lang/trait-upcasting.md) | Trait upcasting: dyn SubTrait -> dyn SuperTrait | 1.86 | any | trait upcasting, dyn Trait, supertrait, coercion, trait object |
 | [async-closures](guides/lang/async-closures.md) | async closures and the AsyncFn* traits | 1.85 | any | async closure, AsyncFn, AsyncFnMut, AsyncFnOnce, async fn trait, callback |
-| [marker-traits](guides/lang/marker-traits.md) | Send / Sync / Unpin / Copy / Clone / Sized / PhantomData — the auto-trait map | 1.85 | any | Send, Sync, Unpin, Copy, Clone, Sized, PhantomData, auto traits, marker traits, ?Sized |
-| [unsafe-toolkit](guides/lang/unsafe-toolkit.md) | Modern unsafe surface: &raw, NonNull, MaybeUninit, UnsafeCell, provenance | 1.84 | any | unsafe, &raw, addr_of, NonNull, MaybeUninit, UnsafeCell, strict provenance, exposed, without_provenance, assume_init |
+| [marker-traits](guides/lang/marker-traits.md) | Send / Sync / Unpin / Copy / Clone / Sized / PhantomData — the auto-trait map | 1.85 | any | Send, Sync, Unpin, Copy, Clone, Sized, PhantomData, auto traits, marker traits, ?Sized, do_not_recommend, diagnostic |
+| [unsafe-toolkit](guides/lang/unsafe-toolkit.md) | Modern unsafe surface: &raw, NonNull, MaybeUninit, UnsafeCell, provenance | 1.84 | any | unsafe, &raw, addr_of, NonNull, MaybeUninit, UnsafeCell, strict provenance, exposed, without_provenance, assume_init, as_ref_unchecked, as_mut_unchecked, size_of_val_raw, align_of_val_raw, swap_nonoverlapping |
 | [use-precise-capturing](guides/lang/use-precise-capturing.md) | impl Trait + use<> — precise lifetime/param capture | 1.82 | any | use bound, precise capturing, impl Trait, lifetime capture, RPIT, APIT |
 | [expect-attribute](guides/lang/expect-attribute.md) | #[expect] over #[allow] for temporary lint suppressions | 1.81 | any | expect, allow, lint, suppression, dead_code, clippy, unfulfilled_lint_expectations |
 | [assoc-type-bounds](guides/lang/assoc-type-bounds.md) | Associated type bounds: T: Iterator<Item: Display> | 1.79 | any | associated type bounds, trait bounds, where clause, generics, Item |
@@ -23,7 +23,7 @@ Guides live at `guides/<category>/<id>.md`.
 | [let-else](guides/lang/let-else.md) | let-else for refutable bindings | 1.65 | any | let else, refutable pattern, early return, guard, Option, Result, destructuring |
 | [derive-default-enum](guides/lang/derive-default-enum.md) | #[default] on enum variants for derive(Default) | 1.62 | any | Default, derive, enum, default variant, #[default] |
 | [format-args-capture](guides/lang/format-args-capture.md) | Inline format args: {x} instead of format!(\"{}\", x) | 1.58 | any | format, println, panic, format string, named args, captured identifiers |
-| [const-generics](guides/lang/const-generics.md) | Const generics: [T; N] parameters done right | 1.51 | any | const generics, const N, array, generic array, min_const_generics |
+| [const-generics](guides/lang/const-generics.md) | Const generics: [T; N] parameters done right | 1.51 | any | const generics, const N, array, generic array, min_const_generics, generic_arg_infer, inferred const |
 | [associated-consts](guides/lang/associated-consts.md) | Associated constants: i32::MAX, u8::BITS — not ::max_value() or std::u32 | 1.43 | any | MAX, MIN, BITS, EPSILON, associated constants, primitive constants, deprecated |
 | [matches-macro](guides/lang/matches-macro.md) | matches! — pattern test as a boolean | 1.42 | any | matches, pattern matching, if let, boolean, macro, assert |
 
@@ -36,18 +36,20 @@ Guides live at `guides/<category>/<id>.md`.
 | [dropguard](guides/std/dropguard.md) | std::mem::DropGuard — run a closure on every exit path | 1.100 | any | DropGuard, RAII, guard, defer, cleanup, rollback, transaction, Drop |
 | [smart-ptr-map](guides/std/smart-ptr-map.md) | Box::map / Rc::map / Arc::map / Box::take — transform the contents | 1.100 | any | Arc::map, Rc::map, Box::map, Box::take, transform, smart pointer |
 | [trim-prefix-suffix](guides/std/trim-prefix-suffix.md) | trim_prefix/trim_suffix vs strip_prefix — know which returns Option | 1.100 | any | trim_prefix, trim_suffix, strip_prefix, strip_suffix, strip_circumfix, str, slice, Path |
-| [vec-new-apis](guides/std/vec-new-apis.md) | Vec::from_fn / from_parts / push_mut — new Vec & deque APIs (1.95–1.100) | 1.100 | any | Vec::from_fn, Vec::from_parts, push_mut, insert_mut, VecDeque, array::from_fn, retain_back |
+| [vec-new-apis](guides/std/vec-new-apis.md) | Vec::from_fn / from_parts / push_mut — new Vec & deque APIs (1.95–1.100) | 1.100 | any | Vec::from_fn, Vec::from_parts, push_mut, insert_mut, push_front_mut, push_back_mut, VecDeque, LinkedList, array::from_fn, retain_back |
 | [path-absolute](guides/std/path-absolute.md) | path::absolute + fs::set_times — recent std::path/fs additions | 1.99 | any | path::absolute, canonicalize, set_times, FileTimes, PathBuf, relative path |
 | [atomic-ordering](guides/std/atomic-ordering.md) | std::sync::atomic — Ordering selection and the load/store/fetch ops | 1.98 | any | atomic, Ordering, Relaxed, Acquire, Release, AcqRel, SeqCst, fetch_add, compare_exchange, AtomicBool, AtomicUsize |
+| [float-apis](guides/std/float-apis.md) | Float APIs: rounding, mul_add, algebraic_*, consts — the 1.90–1.98 set | 1.98 | any | floor, ceil, round, round_ties_even, trunc, fract, mul_add, algebraic, EULER_GAMMA, GOLDEN_RATIO, float, NaN |
 | [fmt-from-fn](guides/std/fmt-from-fn.md) | fmt::from_fn + fmt::NumBuffer — formatting without impl boilerplate | 1.98 | any | fmt::from_fn, Display, Debug, NumBuffer, formatting, write! |
-| [int-math-helpers](guides/std/int-math-helpers.md) | Integer math helpers: div_ceil, midpoint, ilog, bit_width, next_multiple | 1.97 | any | div_ceil, checked_div_ceil, midpoint, ilog2, ilog10, bit_width, next_multiple_of, next_power_of_two, integer |
-| [nonzero](guides/std/nonzero.md) | NonZero<T> — niche optimization + the grown-up API | 1.97 | any | NonZero, NonZeroU32, niche optimization, Option<NonZero>, new_unchecked, bit_width, FromStr |
+| [char-str](guides/std/char-str.md) | char & str methods: is_digit's radix, escapes, char_indices | 1.97 | any | char, is_digit, is_control, is_alphanumeric, to_digit, from_u32, escape_default, escape_debug, char_indices, len_utf8, str |
+| [int-math-helpers](guides/std/int-math-helpers.md) | Integer math helpers: div_ceil, midpoint, ilog, bit_width, next_multiple | 1.97 | any | div_ceil, checked_div_ceil, midpoint, ilog2, ilog10, bit_width, next_multiple_of, next_power_of_two, integer, carrying_add, carrying_mul, checked_signed_diff, sub_signed, unchecked_neg, unchecked_shl, unchecked_shr, is_multiple_of, cast_signed, cast_unsigned, unbounded_shl, unbounded_shr, unbounded |
+| [nonzero](guides/std/nonzero.md) | NonZero<T> — niche optimization + the grown-up API | 1.97 | any | NonZero, NonZeroU32, niche optimization, Option<NonZero>, new_unchecked, bit_width, FromStr, from_str_radix |
 | [hint-cold-path](guides/std/hint-cold-path.md) | hint::cold_path — mark unlikely branches without #[cold] fn tricks | 1.95 | any | cold_path, unlikely, branch hint, #[cold], black_box, hint, optimization |
-| [range-module](guides/std/range-module.md) | std::range — Copy, non-iterator range types | 1.95 | any | range, std::range, Range, RangeInclusive, Copy range, iterator |
+| [range-module](guides/std/range-module.md) | std::range — Copy, non-iterator range types | 1.95 | any | range, std::range, Range, RangeInclusive, RangeFrom, RangeToInclusive, range::legacy, Copy range, iterator |
 | [slice-apis](guides/std/slice-apis.md) | Slice APIs: first_chunk, chunks_exact, split — the typed-subset toolkit | 1.91 | any | slice, first_chunk, split_first_chunk, chunks_exact, windows, split_at, array_chunks, rchunks |
 | [convert-traits](guides/std/convert-traits.md) | From/Into/TryFrom vs AsRef vs Borrow — conversion trait map | 1.87 | any | From, Into, TryFrom, AsRef, Borrow, Deref, Infallible, identity, conversion |
 | [cstr](guides/std/cstr.md) | c\"...\" literals + CStr/CString helpers | 1.87 | any | CStr, CString, c string literal, FFI, extern, nul, to_str, count_bytes |
-| [osstr-paths](guides/std/osstr-paths.md) | OsStr/OsString/Path — non-UTF8 string handling | 1.87 | any | OsStr, OsString, Path, PathBuf, as_encoded_bytes, display, to_str, WTF-8 |
+| [osstr-paths](guides/std/osstr-paths.md) | OsStr/OsString/Path — non-UTF8 string handling | 1.87 | any | OsStr, OsString, Path, PathBuf, as_encoded_bytes, display, to_str, WTF-8, is_empty, from_utf8_lossy_owned, from_utf16le_lossy, home_dir |
 | [type-name-any](guides/std/type-name-any.md) | type_name / TypeId / Any + #[track_caller] — reflection-light toolkit | 1.83 | any | type_name, TypeId, Any, downcast_ref, track_caller, Location::caller, std::any |
 | [result-option-combinators](guides/std/result-option-combinators.md) | Option/Result combinator roundup — and the bool bridge | 1.82 | any | Option, Result, combinators, is_some_and, is_none_or, inspect, ok_or_else, map_or, bool |
 | [assert-macros](guides/std/assert-macros.md) | assert! family + todo!/unimplemented!/unreachable! — the right macro for the intent | 1.81 | any | assert, assert_eq, assert_ne, debug_assert, unreachable, todo, unimplemented, panic |
@@ -55,23 +57,23 @@ Guides live at `guides/<category>/<id>.md`.
 | [fs-exists](guides/std/fs-exists.md) | std::fs::exists — Result-returning existence check | 1.81 | any | fs::exists, Path::exists, file exists, TOCTOU, io::Result |
 | [cell-types](guides/std/cell-types.md) | Cell / RefCell / OnceCell — interior mutability on one thread | 1.80 | any | Cell, RefCell, OnceCell, LazyCell, interior mutability, UnsafeCell, borrow_mut, try_borrow |
 | [lazy-init](guides/std/lazy-init.md) | std::sync::{LazyLock, OnceLock} replaces lazy_static/once_cell | 1.80 | any | static, lazy, LazyLock, OnceLock, LazyCell, OnceCell, global state, initialization |
-| [sync-poison](guides/std/sync-poison.md) | Mutex/RwLock poisoning — handle it deliberately | 1.77 | any | Mutex, RwLock, poison, PoisonError, clear_poison, into_inner, lock, unwrap |
-| [mem-ops](guides/std/mem-ops.md) | mem::take / replace / swap / forget / ManuallyDrop — ownership moves that aren't moves | 1.75 | any | mem::take, mem::replace, mem::swap, mem::forget, ManuallyDrop, mem::drop, mem::discriminant |
+| [sync-poison](guides/std/sync-poison.md) | Mutex/RwLock poisoning — handle it deliberately | 1.77 | any | Mutex, RwLock, poison, PoisonError, clear_poison, into_inner, lock, unwrap, std::sync::Once, Once |
+| [mem-ops](guides/std/mem-ops.md) | mem::take / replace / swap / forget / ManuallyDrop — ownership moves that aren't moves | 1.75 | any | mem::take, mem::replace, mem::swap, mem::forget, ManuallyDrop, mem::drop, mem::discriminant, size_of_val, align_of_val, ptr::swap, fn_addr_eq, offset_of |
 | [io-error-other](guides/std/io-error-other.md) | io::Error::other — the Other-kind shorthand | 1.74 | any | io::Error, ErrorKind, error conversion, std::io |
-| [io-terminal](guides/std/io-terminal.md) | IsTerminal + stdin().lines() — interactive I/O without crates | 1.70 | any | IsTerminal, is_terminal, stdin lines, atty, TTY, interactive, ErrorKind |
-| [thread-scope](guides/std/thread-scope.md) | thread::scope — borrowing locals across threads, no 'static needed | 1.63 | any | thread::scope, scoped threads, Builder, available_parallelism, park, JoinHandle |
+| [io-terminal](guides/std/io-terminal.md) | IsTerminal + stdin().lines() — interactive I/O without crates | 1.70 | any | IsTerminal, is_terminal, stdin lines, atty, TTY, interactive, ErrorKind, io::pipe, PipeReader, PipeWriter, anonymous pipe |
+| [thread-scope](guides/std/thread-scope.md) | thread::scope — borrowing locals across threads, no 'static needed | 1.63 | any | thread::scope, scoped threads, Builder, stack_size, stack size, spawn_scoped, available_parallelism, park, JoinHandle |
 | [cmp-helpers](guides/std/cmp-helpers.md) | clamp, total_cmp, min_by/max_by_key — ordering helpers | 1.62 | any | clamp, total_cmp, min, max, min_by, max_by_key, Ord, partial_cmp, sort_by, float sort |
-| [process-exitcode](guides/std/process-exitcode.md) | process::ExitCode / Termination — typed exits, no process::exit sprinkling | 1.61 | any | ExitCode, Termination, main return, process::exit, exit status, Command |
+| [process-exitcode](guides/std/process-exitcode.md) | process::ExitCode / Termination — typed exits, no process::exit sprinkling | 1.61 | any | ExitCode, Termination, main return, process::exit, exit status, Command, env_clear, exit_ok |
 | [cow](guides/std/cow.md) | Cow<'_, T> — borrow-or-own for string/path/slice return types | 1.56 | any | Cow, borrow, clone-on-write, String, str, Path, lifetime |
 | [addr-of](guides/std/addr-of.md) | ptr::addr_of! / addr_of_mut! — raw pointers without &T | 1.51 | any | addr_of, raw pointer, unsafe, packed, uninitialized, field offset, strict provenance |
-| [iterator-toolkit](guides/std/iterator-toolkit.md) | Iterator toolkit: collect::<Result>, partition, fold vs reduce, constructors | 1.51 | any | Iterator, collect, partition, fold, reduce, zip, enumerate, flat_map, try_for_each, iter::from_fn, successors, once_with |
+| [iterator-toolkit](guides/std/iterator-toolkit.md) | Iterator toolkit: collect::<Result>, partition, fold vs reduce, constructors | 1.51 | any | Iterator, collect, partition, fold, reduce, zip, enumerate, flat_map, try_for_each, iter::from_fn, successors, once_with, chain |
 | [hashmap-entry](guides/std/hashmap-entry.md) | HashMap entry API — single-lookup mutation patterns | 1.42 | any | HashMap, BTreeMap, entry, or_default, and_modify, or_insert, Entry, contains_key |
 
 ## edition
 
 | id | title | since | edition | keywords |
 |---|---|---|---|---|
-| [edition-2024](guides/edition/edition-2024.md) | Edition 2024 — what changed and what it gates | 1.85 | 2024 | edition 2024, migration, gen keyword, unsafe attributes, unsafe_op_in_unsafe_fn, static_mut_refs, tail_expr_drop_order, prelude, let chains |
+| [edition-2024](guides/edition/edition-2024.md) | Edition 2024 — what changed and what it gates | 1.85 | 2024 | edition, edition 2024, migration, gen keyword, unsafe attributes, unsafe_op_in_unsafe_fn, static_mut_refs, tail_expr_drop_order, prelude, let chains |
 | [edition-2024-details](guides/edition/edition-2024-details.md) | Edition 2024 details: unsafe attrs, unsafe env, tail drops, gen | 1.85 | 2024 | edition 2024, unsafe attributes, no_mangle, export_name, link_section, env::set_var, unsafe_op_in_unsafe_fn, tail_expr_drop_order, gen keyword |
 
 ## cargo
@@ -79,9 +81,9 @@ Guides live at `guides/<category>/<id>.md`.
 | id | title | since | edition | keywords |
 |---|---|---|---|---|
 | [min-publish-age](guides/cargo/min-publish-age.md) | Cargo dependency cooldowns: global-min-publish-age | 1.100 | any | min-publish-age, cooldown, supply chain, cargo update, registry, security |
-| [build-rs-directives](guides/cargo/build-rs-directives.md) | build.rs: cargo:: directive syntax + check-cfg | 1.77 | any | build script, cargo::, cargo:, check-cfg, rustc-cfg, rerun-if-changed, build-dependencies |
+| [build-rs-directives](guides/cargo/build-rs-directives.md) | build.rs: cargo:: directive syntax + check-cfg | 1.77 | any | build script, cargo::, cargo:, check-cfg, rustc-cfg, rerun-if-changed, CARGO_CFG_FEATURE, DEP_, cargo::metadata, build-dependencies |
 | [lints-table](guides/cargo/lints-table.md) | [lints] tables in Cargo.toml — including [lints.cargo] and unused_dependencies | 1.74 | any | lints, clippy config, workspace lints, cargo::unused_dependencies, unused deps, Cargo.toml |
-| [workspace-inheritance](guides/cargo/workspace-inheritance.md) | Workspace inheritance: [workspace.dependencies] + *.workspace = true | 1.64 | any | workspace, workspace.dependencies, inheritance, Cargo.toml, workspace.package, workspace.lints, monorepo |
+| [workspace-inheritance](guides/cargo/workspace-inheritance.md) | Workspace inheritance: [workspace.dependencies] + *.workspace = true | 1.64 | any | workspace, workspace.dependencies, inheritance, Cargo.toml, workspace.package, workspace.lints, monorepo, publish, multi-package |
 | [features](guides/cargo/features.md) | Feature flags: dep: syntax, weak deps, additive design | 1.60 | any | features, dep:, optional dependency, weak dependency, cfg(feature), cargo features |
 | [profiles](guides/cargo/profiles.md) | Cargo profiles: opt-level/debug/lto/strip per-profile and per-package | 1.59 | any | profile, opt-level, lto, codegen-units, strip, debug, release, panic, workspace profile |
 | [rust-version](guides/cargo/rust-version.md) | rust-version (MSRV) in Cargo.toml — declare it, respect it | 1.56 | any | rust-version, MSRV, minimum supported rust version, resolver.incompatible-rust-versions |

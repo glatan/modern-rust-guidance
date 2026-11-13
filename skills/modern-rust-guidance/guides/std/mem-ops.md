@@ -3,7 +3,7 @@ id: mem-ops
 title: "mem::take / replace / swap / forget / ManuallyDrop — ownership moves that aren't moves"
 since: "1.75"
 edition: any
-keywords: [mem::take, mem::replace, mem::swap, mem::forget, ManuallyDrop, mem::drop, mem::discriminant]
+keywords: [mem::take, mem::replace, mem::swap, mem::forget, ManuallyDrop, mem::drop, mem::discriminant, size_of_val, align_of_val, ptr::swap, fn_addr_eq, offset_of]
 supersedes: [ptr::read/write for moves, Option::take().unwrap() chains]
 legacy-patterns: ["ptr::read(&", "self.x = Default::default()", "Option::take().unwrap()"]
 category: std

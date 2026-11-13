@@ -109,3 +109,52 @@ ffi::c_str
 encodeWide
 encodewide
 frombytesuntilnulerror
+variadic
+
+# inline asm / exotic FFI — niche, not agent-default guidance
+asm_cfg
+asm_goto
+asm!
+global_asm
+naked
+extern "custom"
+main_thread_handle
+show_window
+
+# doc/internal/rustdoc churn — no action needed
+rustdoc
+new chapter
+doctest
+must_use
+inference guidance
+inference variables
+candidate preference
+const-eval
+typed copies
+unsizing a const
+for tuples
+quiet nan
+trailing flags
+build-dir
+cargo_bin_exe
+proxy-cainfo
+cainfo
+gix
+unicode
+repr128
+repr(u128
+repr(i128
+io::take
+partialeq<cow
+
+# platform/removal/internal one-offs
+i686
+sse2
+polymorphize
+openssl
+rustcdecodable
+rustcencodable
+sans-serif
+identifiers in search
+smarter filtering
+build.target

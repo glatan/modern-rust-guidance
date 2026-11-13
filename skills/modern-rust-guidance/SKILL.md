@@ -50,4 +50,4 @@ Before adding a crate, check `guides/crates/` — many legacy crates are superse
 
 ## Safety
 
-`unsafe` guidance lives in `guides/std/` and `guides/edition/` (e.g., `unsafe_op_in_unsafe_fn`, `static_mut_refs`, `DropGuard`). Never suppress an unsafe-related lint without noting the invariant it protected.
+`unsafe` guidance lives in `guides/lang/` (`unsafe-toolkit`, `addr-of`), `guides/std/` (`UnsafeCell` APIs, `DropGuard`), and `guides/edition/` (`unsafe_op_in_unsafe_fn`, `#[unsafe(...)]` attrs). Never suppress an unsafe-related lint without noting the invariant it protected.

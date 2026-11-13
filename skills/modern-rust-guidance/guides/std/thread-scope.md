@@ -3,7 +3,7 @@ id: thread-scope
 title: "thread::scope — borrowing locals across threads, no 'static needed"
 since: "1.63"
 edition: any
-keywords: [thread::scope, scoped threads, Builder, available_parallelism, park, JoinHandle]
+keywords: [thread::scope, scoped threads, Builder, stack_size, stack size, spawn_scoped, available_parallelism, park, JoinHandle]
 supersedes: [crossbeam::scope, Arc-wrapping locals to satisfy 'static]
 legacy-patterns: ["crossbeam", "thread::spawn(move // + Arc everywhere", "rayon for simple fan-out"]
 category: std

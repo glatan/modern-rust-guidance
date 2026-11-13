@@ -3,7 +3,7 @@ id: unsafe-toolkit
 title: "Modern unsafe surface: &raw, NonNull, MaybeUninit, UnsafeCell, provenance"
 since: "1.84"
 edition: any
-keywords: [unsafe, &raw, addr_of, NonNull, MaybeUninit, UnsafeCell, strict provenance, exposed, without_provenance, assume_init]
+keywords: [unsafe, &raw, addr_of, NonNull, MaybeUninit, UnsafeCell, strict provenance, exposed, without_provenance, assume_init, as_ref_unchecked, as_mut_unchecked, size_of_val_raw, align_of_val_raw, swap_nonoverlapping]
 supersedes: [&x as *const, mem::uninitialized, ptr::read_unaligned on aligned data]
 legacy-patterns: ["mem::uninitialized", "&x as *const T", "ptr as usize // then back", "assume_init("]
 category: lang
@@ -48,6 +48,9 @@ fn raw_ops(x: &mut u32, init: &mut MaybeUninit<[u32; 4]>) {
 - **`MaybeUninit<T>`** for uninitialized — `mem::uninitialized()` was UB (deprecated); `assume_init()` requires full init.
 - **`NonNull<T>`** over `*mut T` for "never null" — enables `Option<NonNull>` niche; `NonNull::dangling()` for empty.
 - **Provenance**: `ptr.with_exposed_provenance(addr)`/`without_provenance`/`expose_provenance` (1.84) — int-ptr round-trips lose provenance; `map_addr`/`wrapping_add` on pointers keep it.
+- `(*const T).as_ref_unchecked()`/`(*mut T).as_mut_unchecked()` (1.95) — `&*ptr` spelled as a method, still `unsafe`.
+- `mem::size_of_val_raw`/`align_of_val_raw` (1.99) — DST metadata questions (`size_of_val` needs `&T`; `_raw` works on raw pointees).
+- `ptr::swap_nonoverlapping(x, y, n)` (1.88) — typed `ptr::swap` for `n` elements; `copy_nonoverlapping` stays the memcpy.
 - **`UnsafeCell`** is the only legal interior-mut-through-`&` — `Cell`/`RefCell`/`Mutex` wrap it; `UnsafeCell::as_mut_unchecked` (1.100) replaces `&mut *cell.get()`.
 - **`unsafe_op_in_unsafe_fn`** (edition 2024: deny): `unsafe fn` bodies still need `unsafe {}` blocks — the lint separates "unsafe signature" from "unsafe operations".
 - **Valid references**: `&T`/`&mut T` are *always* aliasing-promises — a `&mut` derived from a pointer that aliases another `&` is UB regardless of use.

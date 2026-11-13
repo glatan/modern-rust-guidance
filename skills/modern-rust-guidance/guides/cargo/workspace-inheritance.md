@@ -3,7 +3,7 @@ id: workspace-inheritance
 title: "Workspace inheritance: [workspace.dependencies] + *.workspace = true"
 since: "1.64"
 edition: any
-keywords: [workspace, workspace.dependencies, inheritance, Cargo.toml, workspace.package, workspace.lints, monorepo]
+keywords: [workspace, workspace.dependencies, inheritance, Cargo.toml, workspace.package, workspace.lints, monorepo, publish, multi-package]
 supersedes: [copy-pasted dependency versions across members, path+version drift]
 legacy-patterns: ["version = \"0.1.0\" // in every member", "[dependencies] serde = \"1\""]
 category: cargo
@@ -73,3 +73,4 @@ Repeat versions; keep them aligned via `cargo upgrade -w`-style scripts or `carg
 - `[workspace.dependencies]` entries are *templates* — nothing becomes a dependency until a member says `.workspace = true`.
 - Workspace `rust-version` isn't enforced per-member publish — still declare `rust-version` in each published crate (inherit it).
 - `resolver = "2"` (default since edition 2021) — required for correct feature unification with build deps; set it explicitly on virtual workspaces.
+- `cargo publish` is **multi-package** since Cargo 1.90 — `cargo publish --workspace` publishes the whole workspace in dependency order (verify with `--dry-run` first).

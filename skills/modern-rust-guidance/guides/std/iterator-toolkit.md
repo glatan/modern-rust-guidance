@@ -3,7 +3,7 @@ id: iterator-toolkit
 title: "Iterator toolkit: collect::<Result>, partition, fold vs reduce, constructors"
 since: "1.51"
 edition: any
-keywords: [Iterator, collect, partition, fold, reduce, zip, enumerate, flat_map, try_for_each, iter::from_fn, successors, once_with]
+keywords: [Iterator, collect, partition, fold, reduce, zip, enumerate, flat_map, try_for_each, iter::from_fn, successors, once_with, chain]
 supersedes: [for-loops for accumulation, .iter().map().collect() boilerplate]
 legacy-patterns: ["for x in &v { out.push(", ".fold(0, |a, b| a + b)", "loop { ... if let Some"]
 category: std
@@ -55,7 +55,7 @@ fn sources() -> impl Iterator<Item = u32> {
 }
 ```
 
-Also: `zip` (pairing), `enumerate`, `map_while` (1.57), `take_while`, `flat_map`, `find_map`, `scan` (state + yield), `copied`/`cloned` (1.36), `by_ref` (reborrow), `fuse` (post-`None` safety), `peekable`, `position`/`rposition`, `flatten`.
+Also: `zip` (pairing), `chain` — including the free `std::iter::chain(a, b)` (1.91), `enumerate`, `map_while` (1.57), `take_while`, `flat_map`, `find_map`, `scan` (state + yield), `copied`/`cloned` (1.36), `by_ref` (reborrow), `fuse` (post-`None` safety), `peekable`, `position`/`rposition`, `flatten`.
 
 ## Legacy pattern to avoid
 

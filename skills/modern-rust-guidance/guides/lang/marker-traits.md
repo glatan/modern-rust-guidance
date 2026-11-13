@@ -3,7 +3,7 @@ id: marker-traits
 title: "Send / Sync / Unpin / Copy / Clone / Sized / PhantomData — the auto-trait map"
 since: "1.85"
 edition: any
-keywords: [Send, Sync, Unpin, Copy, Clone, Sized, PhantomData, auto traits, marker traits, ?Sized]
+keywords: [Send, Sync, Unpin, Copy, Clone, Sized, PhantomData, auto traits, marker traits, ?Sized, do_not_recommend, diagnostic]
 supersedes: [unsafe impl Send/Sync to silence errors]
 legacy-patterns: ["unsafe impl Send for", "unsafe impl Sync for", "PhantomData<T> // guessed variance"]
 category: lang
@@ -51,3 +51,4 @@ unsafe impl<T: Sync> Sync for Handle<T> {}
 - `Drop` on a type with `PhantomData<T>` changes drop-check behavior (`#[may_dangle]`-adjacent semantics) — PhantomData is how you claim drop ownership for dropck.
 - `PhantomPinned` (1.68) marks self-referential structs `!Unpin`.
 - `auto trait` definitions (`auto trait Foo`) are nightly-only — the auto traits you get are std's fixed set.
+- Library authors: `#[diagnostic::do_not_recommend]` on an impl (1.85) keeps it out of trait-resolution error suggestions — use it for impls that exist for completeness, not for users to call through.

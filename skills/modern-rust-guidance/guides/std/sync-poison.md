@@ -3,7 +3,7 @@ id: sync-poison
 title: "Mutex/RwLock poisoning — handle it deliberately"
 since: "1.77"
 edition: any
-keywords: [Mutex, RwLock, poison, PoisonError, clear_poison, into_inner, lock, unwrap]
+keywords: [Mutex, RwLock, poison, PoisonError, clear_poison, into_inner, lock, unwrap, std::sync::Once, Once]
 supersedes: [.lock().unwrap() without a poisoning decision]
 legacy-patterns: [".lock().unwrap()", ".read().unwrap()", "PoisonError::into_inner"]
 category: std

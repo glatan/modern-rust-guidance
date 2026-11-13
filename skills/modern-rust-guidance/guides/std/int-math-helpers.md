@@ -3,7 +3,7 @@ id: int-math-helpers
 title: "Integer math helpers: div_ceil, midpoint, ilog, bit_width, next_multiple"
 since: "1.97"
 edition: any
-keywords: [div_ceil, checked_div_ceil, midpoint, ilog2, ilog10, bit_width, next_multiple_of, next_power_of_two, integer]
+keywords: [div_ceil, checked_div_ceil, midpoint, ilog2, ilog10, bit_width, next_multiple_of, next_power_of_two, integer, carrying_add, carrying_mul, checked_signed_diff, sub_signed, unchecked_neg, unchecked_shl, unchecked_shr, is_multiple_of, cast_signed, cast_unsigned, unbounded_shl, unbounded_shr, unbounded]
 supersedes: [(a + b - 1) / b, manual bit fiddling]
 legacy-patterns: ["(a + b - 1) / b", "32 - x.leading_zeros()", "f32::log2"]
 category: std
@@ -32,6 +32,10 @@ fn demo(a: u32, b: u32, n: u32, align: u32) -> (u32, u32, u32, u32) {
 ```
 
 `NonZero` variants exist for `checked_div_ceil`/`bit_width` where it matters (and `NonZero::from_str_radix`, 1.98).
+
+Multi-limb and signed-diff arithmetic (1.90–1.93): `u{N}::carrying_add`/`carrying_mul`/`carrying_mul_add` (1.91 — carry-in/carry-out for bigint), `u{N}::checked_signed_diff` (1.91 — `usize` minus `usize` → `isize` without wrap), `u{n}::*_sub_signed` family — `checked`/`overflowing`/`saturating`/`wrapping` (1.90 — `usize - isize`), and `iN`/`uN::unchecked_neg`/`unchecked_shl`/`unchecked_shr` (1.93 — `unsafe` UB-on-overflow ops for proven-safe hot paths).
+
+1.87 trio worth knowing: `n.is_multiple_of(m)` replaces `n % m == 0`; `n.cast_signed()`/`n.cast_unsigned()` are the `as`-cast spelled explicitly (usize↔isize); `n.unbounded_shl(k)`/`unbounded_shr(k)` shift without the implicit `k % bits` mask (result type grows to fit — e.g. `u32` → `u64` on overflow-of-bits).
 
 ## Legacy pattern to avoid
 

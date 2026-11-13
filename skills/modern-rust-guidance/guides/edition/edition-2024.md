@@ -3,7 +3,7 @@ id: edition-2024
 title: "Edition 2024 — what changed and what it gates"
 since: "1.85"
 edition: "2024"
-keywords: [edition 2024, migration, gen keyword, unsafe attributes, unsafe_op_in_unsafe_fn, static_mut_refs, tail_expr_drop_order, prelude, let chains]
+keywords: [edition, edition 2024, migration, gen keyword, unsafe attributes, unsafe_op_in_unsafe_fn, static_mut_refs, tail_expr_drop_order, prelude, let chains]
 supersedes: [edition 2021 idioms]
 legacy-patterns: ["#[no_mangle]", "#[export_name", "edition = \"2021\""]
 category: edition

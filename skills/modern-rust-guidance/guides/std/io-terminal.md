@@ -3,7 +3,7 @@ id: io-terminal
 title: "IsTerminal + stdin().lines() — interactive I/O without crates"
 since: "1.70"
 edition: any
-keywords: [IsTerminal, is_terminal, stdin lines, atty, TTY, interactive, ErrorKind]
+keywords: [IsTerminal, is_terminal, stdin lines, atty, TTY, interactive, ErrorKind, io::pipe, PipeReader, PipeWriter, anonymous pipe]
 supersedes: [atty crate, libc::isatty, BufReader on stdin for line input]
 legacy-patterns: ["atty::is(", "isatty", "extern \"C\" fn isatty"]
 category: std
@@ -62,4 +62,5 @@ if atty::is(atty::Stream::Stdout) { } // std::io::IsTerminal replaces atty
 - It answers "is this fd a console" — NOT "should I emit color" (that's `NO_COLOR` + is_terminal + `CLICOLOR` logic; `anstyle`/`supports-color` handle it).
 - `stdin().lines()` returns `io::Result<String>` per line — map/unwrap deliberately; EOF ends iteration.
 - `stderr` is separate — a piped stdout + terminal stderr is the classic "progress goes to stderr" pattern.
+- `std::io::pipe()` (1.87) gives an anonymous `(PipeReader, PipeWriter)` pair for parent/child IPC — `Command::stdin(Stdio::piped())` covers the common case; `io::pipe` is for custom wiring.
 - `ErrorKind` keeps growing (`QuotaExceeded` 1.85, `CrossesDevices` 1.84, `Deadlock` 1.84, `Unsupported` 1.100 ENOTSUP mapping) — match with a wildcard arm and `io::Error::other` for the rest (see `io-error-other`).

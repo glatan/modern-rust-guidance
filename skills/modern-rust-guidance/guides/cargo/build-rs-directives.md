@@ -3,7 +3,7 @@ id: build-rs-directives
 title: "build.rs: cargo:: directive syntax + check-cfg"
 since: "1.77"
 edition: any
-keywords: [build script, cargo::, cargo:, check-cfg, rustc-cfg, rerun-if-changed, build-dependencies]
+keywords: [build script, cargo::, cargo:, check-cfg, rustc-cfg, rerun-if-changed, CARGO_CFG_FEATURE, DEP_, cargo::metadata, build-dependencies]
 supersedes: [cargo: single-colon directives, unguarded cfg names]
 legacy-patterns: ["cargo:rustc-cfg=", "cargo:rerun-if-changed=", "cargo::rustc-check-cfg"]
 category: cargo
@@ -58,3 +58,5 @@ Undeclared `rustc-cfg` → `unexpected_cfgs` warnings (1.80+ lint) — `check-cf
 - `cargo::metadata KEY=VALUE` — pass values to dependent crates' build scripts via `DEP_<PKG>_<KEY>` env.
 - Links to system libs: `cargo::rustc-link-lib`, `rustc-link-search`, plus `pkg-config`/`cc` crates for real C builds — don't hand-roll `-L` logic.
 - `links = "..."` in Cargo.toml makes the build script the sole owner of that native dep — required for native-linking scripts.
+- `CARGO_CFG_FEATURE` env (1.85+) lists enabled features — read it in build.rs instead of hand-parsing `cargo build --features` invocations; `CARGO_CFG_*` covers every `--cfg` flag (`target_os`, `target_arch`, `feature`, …).
+- `CARGO_BIN_EXE_<name>` (1.94) is now set at *runtime* too — integration tests get the built binary path; runtime code can embed sibling binaries' locations.
