@@ -61,3 +61,7 @@ let s = p.to_string_lossy(); // mangles silently — then the mangled name is us
 - `Path` methods (`file_name`, `extension`, `with_extension`) are `OsStr`-typed — string ops need the boundary conversion.
 - `join`/`push` are component-aware — `p.join("a/b")` splits on `/`; never `format!("{}/{}", p, s)` for path construction.
 - `std::env::home_dir()` was **undeprecated** in 1.87 — use it for the user home; `dirs`/`dirs-next` only when you need the XDG/known-folder variants.
+
+## Fallback for older Rust (< 1.99)
+
+`from_utf8_lossy_owned(b)` → `String::from_utf8_lossy(&b).into_owned()` (same bytes, one extra copy). `from_utf16le_lossy`/`be` (1.98) → `from_utf16_lossy`, but byte-swap to native-endian `u16` pairs yourself first — platform-endian input is the pre-1.98 footgun. `Path::is_empty` (1.98) → `p.as_os_str().is_empty()`. `OsStr`/`OsString` `display()` (1.87) → `to_string_lossy()` (display-only; escapes nothing on Unix). `env::home_dir()` pre-undeprecation (1.86) → `dirs::home_dir()`.

@@ -52,3 +52,7 @@ unsafe impl<T: Sync> Sync for Handle<T> {}
 - `PhantomPinned` (1.33) marks self-referential structs `!Unpin`.
 - `auto trait` definitions (`auto trait Foo`) are nightly-only — the auto traits you get are std's fixed set.
 - Library authors: `#[diagnostic::do_not_recommend]` on an impl (1.78) keeps it out of trait-resolution error suggestions — use it for impls that exist for completeness, not for users to call through.
+
+## Fallback
+
+Each trait's stabilization version labels its availability — below the label the trait simply doesn't exist to `impl`/`derive`/`auto`-leak; there is no degraded form, only older code that predates the marker.

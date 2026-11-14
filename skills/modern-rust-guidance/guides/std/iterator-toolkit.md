@@ -74,3 +74,7 @@ let mut even = vec![]; let mut odd = vec![]; // partition() exists
 - `flat_map` vs `flatten` — `flat_map(f)` maps-then-flattens in one; `flatten()` on `iter<iter>`/`iter<Option>`/`iter<Result>`.
 - `Itertools` still earns its dep for `group_by`, `intersperse`, `tuple_windows`, `chunks`, `cartesian_product` — std doesn't cover those.
 - `filter_map` = map+filter; `scan` = fold-with-yield — the two agents forget most.
+
+## Fallback
+
+Per-item labels gate usage. `iter::chain(a, b)` (1.91) → `a.chain(b)`. `Peekable::next_if_map`/`_mut` (1.94) → `next_if`/`next_if_eq`, or `peek()` + `next()` by hand. `Iterator::next_chunk` stays unstable — `take(N).collect::<Vec<_>>().try_into()` or `chunks_exact`/`as_chunks` are the stable covers.

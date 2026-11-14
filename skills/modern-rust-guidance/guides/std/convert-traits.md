@@ -65,3 +65,7 @@ fn open(p: &Path) // forces callers to build a Path; AsRef<Path> accepts str/&st
 - `?` uses `From` to convert errors — that's why `#[from]`-style impls are the currency of error design.
 - `AsRef` composes (`AsRef<Path> for PathBuf/String/...`); `Borrow` is stricter (hash-equality contract) — `impl Borrow` wrong = `HashMap::get` silently misses.
 - `Deref` abuse (newtype → inner for "free methods") is an anti-pattern — it leaks the inner API; use explicit `as_inner`/`Deref` only for true smart-pointer semantics.
+
+## Fallback for older Rust (< 1.87)
+
+The trait map itself is versionless. `Infallible` as `!` (1.100) → match on `unreachable!()` instead of the empty match; `From<Infallible> for E` exists regardless. Per-item labels gate the rest.

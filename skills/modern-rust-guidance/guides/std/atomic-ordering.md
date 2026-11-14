@@ -65,3 +65,7 @@ let _ = ctr.compare_and_swap(1, 2, Ordering::SeqCst); // deprecated → compare_
 - `#[repr(align)]`/`AtomicPtr`/`AtomicU64` portability: `AtomicU64` needs 64-bit atomics — `#[cfg(target_has_atomic = "64")]` for `no_std`-portable code.
 - `Atomic*` isn't `Clone`/`Copy` — `#[repr(transparent)]` wrappers + `get_mut`/`into_inner` for single-thread phases.
 - For `Arc`+`Mutex` alternatives see `sync-poison`; for plain shared values across scoped threads see `thread-scope`.
+
+## Fallback for older Rust (< 1.98)
+
+`Atomic::from_mut` → restructure so the value is atomic from construction (`get_mut`/`into_inner`/`into_raw`/`from_mut` round-trips cover most cases), or `unsafe { &mut *(ptr as *mut AtomicT) }` with an alignment/layout comment. The orderings themselves predate 1.0 — no fallback needed there.

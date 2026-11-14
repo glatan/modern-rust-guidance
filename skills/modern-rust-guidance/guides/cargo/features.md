@@ -54,3 +54,7 @@ serde = { version = "1", optional = true }
 - `default = []` hygiene: default features should be the common case, not "everything" — `full`/`all` aggregate features exist for that.
 - Feature resolution unified in `resolver = "2"` (edition 2021+) — build-dep and dep feature sets stay separate.
 - `cargo add foo --optional` / `--features` / `cargo features` (cargo-edit) — check tree with `cargo tree -e features`.
+
+## Fallback
+
+`features`/`resolver` mechanics predate 1.60 for practical purposes — the gated bits (`dep:` syntax, weak `?/` deps, `resolver = "2"`) each carry their own version inline; below them, name the dep's feature explicitly instead of `dep:`.

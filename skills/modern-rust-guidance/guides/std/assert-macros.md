@@ -53,3 +53,7 @@ panic!("not reached"); // unreachable!() documents the intent
 - `assert_eq!` requires `PartialEq + Debug` — for floats use `abs_diff_eq` patterns (`assert!((a-b).abs() < EPS)` or `approx`/`float-cmp` crates).
 - `#[should_panic]`/`catch_unwind` for testing panic paths — `panic::set_hook` for custom reporting.
 - `compile_error!` for cfg-time assertions; `static_assertions` crate for const-time type checks.
+
+## Fallback
+
+Everything here predates the practical MSRV floor — `assert!`/`debug_assert!`/`assert_ne!`/`matches!` are 1.x-old. Nothing to degrade to; the macros are the floor.

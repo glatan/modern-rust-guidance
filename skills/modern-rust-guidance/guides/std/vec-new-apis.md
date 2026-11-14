@@ -3,7 +3,7 @@ id: vec-new-apis
 title: "Vec::from_fn / from_parts / push_mut — new Vec & deque APIs (1.95–1.100)"
 since: "1.100"
 edition: any
-keywords: [Vec::from_fn, Vec::from_parts, push_mut, insert_mut, push_front_mut, push_back_mut, VecDeque, LinkedList, array::from_fn, retain_back, extract_if, ExtractIf, pop_if, vec::len, vec::capacity, vec::as_ptr, vec::as_mut_ptr, vec::as_slice, vec::as_mut_slice, into_parts, into_raw_parts, into_non_null, from_non_null]
+keywords: [Vec::from_fn, Vec::from_parts, push_mut, insert_mut, push_front_mut, push_back_mut, VecDeque, LinkedList, array::from_fn, retain_back, extract_if, ExtractIf, Vec::pop_if, vec::len, vec::capacity, vec::as_ptr, vec::as_mut_ptr, vec::as_slice, vec::as_mut_slice, into_parts, into_raw_parts, into_non_null, from_non_null]
 supersedes: [collect() from (0..n).map, push-then-index for mutation]
 legacy-patterns: [".collect::<Vec<_>>()", "v.push(x); v.last_mut()"]
 category: std

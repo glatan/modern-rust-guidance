@@ -51,3 +51,7 @@ Trait objects can also *upcast* (1.86): `&dyn Sub` → `&dyn Super` when `Sub: S
 - `dyn Trait` methods can't be `const`/`async` (as of 1.100 — `async fn` in traits is object-safe only via `-> Pin<Box<dyn Future>>` patterns).
 - `enum_dispatch`-style crates macro the enum+match boilerplate — worth it for closed-but-broad trait sets.
 - `&dyn Trait` is fat (data + vtable ptr) — `Box<dyn Trait>`/`Arc<dyn Trait>` the same; `*const dyn Trait` keeps both halves.
+
+## Fallback for older Rust (< 1.86)
+
+Only trait-object upcasting is version-gated (see `trait-upcasting`) — pre-1.86, hand-write an `as_super()`/`fn upcast(&self) -> &dyn Super` method. The generics-vs-dyn tradeoff itself is versionless.

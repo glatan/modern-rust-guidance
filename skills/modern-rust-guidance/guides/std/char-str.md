@@ -55,3 +55,7 @@ for (i, c) in s.chars().enumerate() { } // i is a CHAR count — char_indices gi
 - `char_indices` offsets are byte positions — slice with them: `&s[..offset]` is valid.
 - `is_ascii()`/`is_ascii_alphanumeric`/etc on `char` check the ASCII subset; the non-prefixed `is_*` are Unicode-aware — pick deliberately.
 - `escape_debug`/`escape_default` for repr-style output (`'\n'` → `\n`) — debug-formatting user input is `{:?}` on `&str`, which handles this.
+
+## Fallback for older Rust (< 1.97)
+
+Same API surface — `is_control` etc. exist since 1.0; 1.97 only made them `const`-callable. On < 1.97 keep them out of `const fn`/`const` items.

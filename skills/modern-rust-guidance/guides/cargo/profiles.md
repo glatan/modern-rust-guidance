@@ -55,3 +55,7 @@ RUSTFLAGS="-C target-cpu=native -C lto=fat" cargo build --release # CI-only, inv
 - `debug-assertions`/`overflow-checks` are **on** in dev, **off** in release — `debug_assert!`/`checked_*` behave accordingly.
 - `[profile.dev.build-override]` controls build scripts/proc-macros separately (they run on the host).
 - Custom profiles: `[profile.custom]` + `cargo build --profile custom` — `test` inherits `dev` defaults, `bench` inherits `release`.
+
+## Fallback
+
+Profile keys (`opt-level`, `lto`, `codegen-units`, `strip`, `panic`, per-package overrides) each work back to ~1.57 — below that, `[profile.release]` plain keys only; `strip` in particular needs the toolchain flag equivalent.

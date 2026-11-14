@@ -72,3 +72,7 @@ let p2 = (p as usize + 4) as *mut _;  // provenance lost through the int
 - Miri (`cargo miri test`) runs the UB checker — run it on `unsafe` code paths; the sanitizers (`-Zsanitizer`) are nightly-only.
 - `std::ptr` free functions (`read`/`write`/`read_unaligned`/`swap`) operate on raw pointers directly — no `&` materialization.
 - FFI `extern` is a separate guide (`cstr`); `#[unsafe(no_mangle)]` is in `edition-2024-details`.
+
+## Fallback for older Rust (< 1.84)
+
+`ptr::without_provenance`/`with_exposed_provenance` → the plain `as` cast (it keeps *exposed* provenance — sound, just more permissive than needed; only a problem if you later deref a pointer you claimed was opaque). `&raw const`/`&raw mut` (1.82) → `addr_of!`/`addr_of_mut!` (1.51). `MaybeUninit`/`spare_capacity_mut` (1.60) → `set_len` after manual init — document why the write can't be observed mid-way. Everything else is older than these floors.

@@ -75,3 +75,7 @@ fn cause(&self) -> Option<&dyn Error> { // 'static missing + name deprecated sin
 - `Infallible` as `Error`: `impl From<Infallible> for E` exists — `?` on `Result<_, Infallible>` infallibly maps.
 - `Termination`/`ExitCode` for `main`-returnable errors is in `process-exitcode`; `io::Error::other` for the `io::` boundary is in `io-error-other`.
 - Don't leak `String` errors in libraries — `Box<dyn Error>`-typed `&'static str`/`String` impls exist but erase structure.
+
+## Fallback for older Rust (< 1.81)
+
+`core::error::Error` doesn't exist — `no_std` code either skips `Error` (own trait or `core::fmt` only) or feature-gates `std`. Everything else here (`source()`, `From` glue, `Box<dyn Error>`) is far older than 1.81.
