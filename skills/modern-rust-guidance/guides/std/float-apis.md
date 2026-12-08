@@ -3,9 +3,9 @@ id: float-apis
 title: "Float APIs: rounding, mul_add, algebraic_*, consts — the 1.90–1.98 set"
 since: "1.98"
 edition: any
-keywords: [floor, ceil, round, round_ties_even, trunc, fract, mul_add, algebraic, EULER_GAMMA, GOLDEN_RATIO, float, NaN]
+keywords: [floor, ceil, round, round_ties_even, trunc, fract, mul_add, algebraic_add, algebraic_sub, algebraic_mul, algebraic_div, algebraic_rem, EULER_GAMMA, GOLDEN_RATIO, float, NaN]
 supersedes: [cast-and-recast rounding, manual (a*b)+c]
-legacy-patterns: ["(x + 0.5).floor()", "x as i32 as f64 // truncate", "a * b + c // vs mul_add"]
+legacy-patterns: ["(x + 0.5).floor()", "x as i32 as f64", "a * b + c"]
 category: std
 status: curated
 ---
@@ -27,8 +27,8 @@ fn floats(x: f64, y: f64) -> (f64, f64, f64, f64) {
     let r5 = x.round(); // half away from 0
     let r6 = x.round_ties_even(); // banker's rounding — IEEE roundToIntegralTiesToEven
     let fused = x.mul_add(y, 1.0); // 1.94 — single rounding, FMA hardware
-    let strict = x.algebraic_add(y); // 1.98 — IEEE add, no reassociation
-    let _ = (r3, r5, strict);
+    let fast = x.algebraic_add(y); // 1.98 — compiler may use algebraic rewrites
+    let _ = (r3, r5, fast);
     (r1, r2, r4, fused)
 }
 ```
@@ -55,7 +55,7 @@ All names predate the version column except the newest (`round_ties_even`/`algeb
 
 - `round()` is half-**away-from-zero** — `round_ties_even` (1.77, `const` 1.90) is the IEEE ties-to-even; they differ exactly at `.5`.
 - `fract()` keeps the sign: `(-1.5f64).fract()` == `-0.5` — `x - x.trunc()`, not `x - x.floor()`.
-- `algebraic_*` (add/sub/mul/div/rem) = **strict IEEE evaluation** — forbids reassociation/FMA-contraction; use in numerically-sensitive or cross-platform-deterministic code, not for speed (it can be slower).
+- `algebraic_*` (add/sub/mul/div/rem) opts **into** algebraic optimization — the compiler may reassociate/reorder as if real-number algebra held. It can enable vectorization and is nondeterministic across optimization choices, but never causes UB; do not use it when strict IEEE evaluation or cross-platform bit reproducibility matters.
 - `mul_add` = `a*b+c` with one rounding — different result than `a*b+c` sometimes; don't swap them mid-refactor of golden tests.
 - `is_sign_positive`/`is_sign_negative` catch `-0.0`; `signum()` returns `±1`/`NaN`.
 - NaN ordering: `total_cmp` (see `cmp-helpers`) is the sort answer; `f64::NAN` is guaranteed **quiet** since 1.88.

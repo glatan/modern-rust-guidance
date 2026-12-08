@@ -4,7 +4,7 @@
 //!   lint                              validate guide frontmatter & INDEX.md freshness
 //!   index [--check]                   regenerate skills/modern-rust-guidance/INDEX.md
 //!   verify [--toolchain T] [--strict] compile-check ```rust blocks in guides
-//!   sync [--since V] [--file P] [--scaffold]
+//!   sync [--since V] [--file P] [--scaffold] [--check]
 //!                                     list stabilized RELEASES.md items lacking guides
 
 use std::collections::BTreeMap;
@@ -74,7 +74,7 @@ fn usage() {
          \x20 lint                              validate guide frontmatter & INDEX.md freshness\n\
          \x20 index [--check]                   regenerate INDEX.md (--check: diff only)\n\
          \x20 verify [--toolchain T] [--strict] compile-check guide code blocks\n\
-         \x20 sync [--since V] [--file P] [--scaffold]\n\
+         \x20 sync [--since V] [--file P] [--scaffold] [--check]\n\
          \x20                                    list stabilized items lacking guides"
     );
 }
@@ -129,20 +129,247 @@ struct Guide {
     body_start_line: usize,
 }
 
-fn scalar(v: &str) -> String {
-    v.trim().trim_matches('"').trim_matches('\'').to_string()
+fn unescape_double(inner: &str) -> Result<String, String> {
+    let mut out = String::new();
+    let mut chars = inner.chars();
+    while let Some(c) = chars.next() {
+        if c != '\\' {
+            out.push(c);
+            continue;
+        }
+        let Some(esc) = chars.next() else {
+            return Err("unterminated escape in double-quoted scalar".into());
+        };
+        match esc {
+            '0' => out.push('\0'),
+            'a' => out.push('\x07'),
+            'b' => out.push('\x08'),
+            't' => out.push('\t'),
+            'n' => out.push('\n'),
+            'v' => out.push('\x0b'),
+            'f' => out.push('\x0c'),
+            'r' => out.push('\r'),
+            'e' => out.push('\x1b'),
+            '"' => out.push('"'),
+            '/' => out.push('/'),
+            '\\' => out.push('\\'),
+            ' ' => out.push(' '),
+            'N' => out.push('\u{85}'),
+            '_' => out.push('\u{a0}'),
+            'L' => out.push('\u{2028}'),
+            'P' => out.push('\u{2029}'),
+            'x' | 'u' | 'U' => {
+                let digits = match esc {
+                    'x' => 2,
+                    'u' => 4,
+                    _ => 8,
+                };
+                let mut value = 0u32;
+                for _ in 0..digits {
+                    let Some(h) = chars.next() else {
+                        return Err("short unicode escape in double-quoted scalar".into());
+                    };
+                    let Some(d) = h.to_digit(16) else {
+                        return Err(format!("invalid hex digit `{h}` in unicode escape"));
+                    };
+                    value = value * 16 + d;
+                }
+                let Some(ch) = char::from_u32(value) else {
+                    return Err(format!("invalid unicode scalar U+{value:X}"));
+                };
+                out.push(ch);
+            }
+            other => {
+                return Err(format!(
+                    "unsupported escape `\\{other}` in double-quoted scalar"
+                ));
+            }
+        }
+    }
+    Ok(out)
 }
 
-fn list(v: &str) -> Vec<String> {
+fn double_quoted(v: &str) -> Result<String, String> {
+    let rest = v.strip_prefix('"').unwrap_or(v);
+    let bytes = rest.as_bytes();
+    let mut escaped = false;
+    for i in 0..bytes.len() {
+        if escaped {
+            escaped = false;
+        } else if bytes[i] == b'\\' {
+            escaped = true;
+        } else if bytes[i] == b'"' {
+            if rest[i + 1..].trim().is_empty() {
+                return unescape_double(&rest[..i]);
+            }
+            return Err("trailing characters after double-quoted scalar".into());
+        }
+    }
+    Err("unterminated double-quoted scalar".into())
+}
+
+fn single_quoted(v: &str) -> Result<String, String> {
+    let rest = v.strip_prefix('\'').unwrap_or(v);
+    let bytes = rest.as_bytes();
+    let mut out = String::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] != b'\'' {
+            let ch = rest[i..].chars().next().ok_or("invalid utf-8 boundary")?;
+            out.push(ch);
+            i += ch.len_utf8();
+            continue;
+        }
+        if bytes.get(i + 1) == Some(&b'\'') {
+            out.push('\'');
+            i += 2;
+            continue;
+        }
+        if rest[i + 1..].trim().is_empty() {
+            return Ok(out);
+        }
+        return Err("trailing characters after single-quoted scalar".into());
+    }
+    Err("unterminated single-quoted scalar".into())
+}
+
+fn scalar(v: &str) -> Result<String, String> {
     let v = v.trim();
-    let Some(inner) = v.strip_prefix('[').and_then(|s| s.strip_suffix(']')) else {
-        return vec![];
-    };
-    inner
-        .split(',')
-        .map(scalar)
-        .filter(|s| !s.is_empty())
-        .collect()
+    if v.starts_with('"') {
+        double_quoted(v)
+    } else if v.starts_with('\'') {
+        single_quoted(v)
+    } else {
+        Ok(v.to_string())
+    }
+}
+
+fn list(v: &str) -> Result<Vec<String>, String> {
+    let v = v.trim();
+    if !v.starts_with('[') || !v.ends_with(']') {
+        return Err("expected a flow list `[item, ...]`".into());
+    }
+    let inner = &v[1..v.len() - 1];
+    let bytes = inner.as_bytes();
+    let mut out = vec![];
+    let mut i = 0;
+    while i < bytes.len() {
+        while i < bytes.len() && bytes[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        if i == bytes.len() {
+            break;
+        }
+        let item = if bytes[i] == b'"' {
+            let start = i + 1;
+            let mut j = start;
+            let mut escaped = false;
+            let mut close = None;
+            while j < bytes.len() {
+                if escaped {
+                    escaped = false;
+                } else if bytes[j] == b'\\' {
+                    escaped = true;
+                } else if bytes[j] == b'"' {
+                    close = Some(j);
+                    break;
+                }
+                j += 1;
+            }
+            let Some(close) = close else {
+                return Err("unterminated double-quoted list item".into());
+            };
+            let item = unescape_double(&inner[start..close])?;
+            i = close + 1;
+            item
+        } else if bytes[i] == b'\'' {
+            let start = i + 1;
+            let mut j = start;
+            let mut item = String::new();
+            let mut close = None;
+            while j < bytes.len() {
+                if bytes[j] == b'\'' {
+                    if bytes.get(j + 1) == Some(&b'\'') {
+                        item.push('\'');
+                        j += 2;
+                        continue;
+                    }
+                    close = Some(j);
+                    break;
+                }
+                let ch = inner[j..].chars().next().ok_or("invalid utf-8 boundary")?;
+                item.push(ch);
+                j += ch.len_utf8();
+            }
+            let Some(close) = close else {
+                return Err("unterminated single-quoted list item".into());
+            };
+            let _ = start;
+            i = close + 1;
+            item
+        } else {
+            let start = i;
+            while i < bytes.len() && bytes[i] != b',' {
+                i += 1;
+            }
+            inner[start..i].trim().to_string()
+        };
+        while i < bytes.len() && bytes[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        if i < bytes.len() {
+            if bytes[i] != b',' {
+                return Err(format!("expected `,` after list item at byte {i}"));
+            }
+            i += 1;
+        }
+        if item.is_empty() {
+            return Err("empty list item".into());
+        }
+        out.push(item);
+    }
+    Ok(out)
+}
+
+fn parse_meta(fm: &str, path: &Path) -> Result<Meta, String> {
+    let mut meta = Meta::default();
+    for (i, line) in fm.lines().enumerate() {
+        let line = line.trim_end();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        if line.starts_with(char::is_whitespace) {
+            return Err(format!(
+                "{}: frontmatter line {}: indented continuations/block lists are not supported; use flow lists",
+                path.display(),
+                i + 1
+            ));
+        }
+        let Some((key, value)) = line.split_once(':') else {
+            return Err(format!(
+                "{}: frontmatter line {}: expected `key: value`, got `{line}`",
+                path.display(),
+                i + 1
+            ));
+        };
+        let at = |e: String| format!("{}: frontmatter line {}: {e}", path.display(), i + 1);
+        match key.trim() {
+            "id" => meta.id = scalar(value).map_err(at)?,
+            "title" => meta.title = scalar(value).map_err(at)?,
+            "since" => {
+                meta.since_raw = scalar(value).map_err(at)?;
+                meta.since = Version::parse(&meta.since_raw);
+            }
+            "edition" => meta.edition = scalar(value).map_err(at)?,
+            "category" => meta.category = scalar(value).map_err(at)?,
+            "status" => meta.status = scalar(value).map_err(at)?,
+            "keywords" => meta.keywords = list(value).map_err(at)?,
+            "supersedes" => meta.supersedes = list(value).map_err(at)?,
+            "legacy-patterns" => meta.legacy_patterns = list(value).map_err(at)?,
+            _ => {} // forward-compatible: ignore unknown keys
+        }
+    }
+    Ok(meta)
 }
 
 fn parse_guide(path: &Path) -> Result<Guide, String> {
@@ -162,38 +389,7 @@ fn parse_guide(path: &Path) -> Result<Guide, String> {
         ));
     };
     let (fm, body) = (&rest[..end], &rest[end + 4..]);
-    let mut meta = Meta::default();
-    for (i, line) in fm.lines().enumerate() {
-        let line = line.trim_end();
-        if line.is_empty() || line.starts_with('#') {
-            continue;
-        }
-        if line.starts_with(char::is_whitespace) {
-            continue; // indented continuation of a previous value (block-list items)
-        }
-        let Some((key, value)) = line.split_once(':') else {
-            return Err(format!(
-                "{}: frontmatter line {}: expected `key: value`, got `{line}`",
-                path.display(),
-                i + 1
-            ));
-        };
-        match key.trim() {
-            "id" => meta.id = scalar(value),
-            "title" => meta.title = scalar(value),
-            "since" => {
-                meta.since_raw = scalar(value);
-                meta.since = Version::parse(&meta.since_raw);
-            }
-            "edition" => meta.edition = scalar(value),
-            "category" => meta.category = scalar(value),
-            "status" => meta.status = scalar(value),
-            "keywords" => meta.keywords = list(value),
-            "supersedes" => meta.supersedes = list(value),
-            "legacy-patterns" => meta.legacy_patterns = list(value),
-            _ => {} // forward-compatible: ignore unknown keys
-        }
-    }
+    let meta = parse_meta(fm, path)?;
     // body starts after "---\n" (line 1) + fm lines + closing "---" line:
     // body.lines()[0] is the tail of the closing `---` line → line N+2.
     let body_start_line = fm.lines().count() + 2;
@@ -315,6 +511,17 @@ fn cmd_lint() -> Result<(), String> {
         if g.body.trim().is_empty() {
             problems.push(format!("{}: empty body", at()));
         }
+        if let Err(e) = extract_blocks(g) {
+            problems.push(e);
+        }
+        for pat in &m.legacy_patterns {
+            if pat.contains("//") && !pat.contains("://") {
+                problems.push(format!(
+                    "{}: legacy-pattern `{pat}` contains a comment; keep patterns grep-able",
+                    at()
+                ));
+            }
+        }
     }
     let mut seen = std::collections::BTreeSet::new();
     for g in &guides {
@@ -344,6 +551,10 @@ fn cmd_lint() -> Result<(), String> {
 
 // ---------- index ----------
 
+fn md_cell(s: &str) -> String {
+    s.replace('|', "\\|")
+}
+
 fn render_index(guides: &[Guide]) -> String {
     let mut out = String::new();
     let _ = writeln!(
@@ -372,10 +583,10 @@ fn render_index(guides: &[Guide]) -> String {
                 out,
                 "| [{id}](guides/{cat}/{id}.md) | {title} | {since} | {edition} | {kw} |",
                 id = m.id,
-                title = m.title,
+                title = md_cell(&m.title),
                 since = m.since_raw,
                 edition = m.edition,
-                kw = m.keywords.join(", ")
+                kw = md_cell(&m.keywords.join(", "))
             );
         }
         let _ = writeln!(out);
@@ -422,30 +633,37 @@ struct Block {
     expect_fail: bool,
 }
 
-fn extract_blocks(g: &Guide) -> Vec<Block> {
+fn extract_blocks(g: &Guide) -> Result<Vec<Block>, String> {
     let mut blocks = vec![];
-    // (fence length, info string, code, start line) — a fence only closes on a
-    // >= length run of the same char with no trailing info, per CommonMark.
-    let mut cur: Option<(usize, String, String, usize)> = None;
+    let mut errors = vec![];
+    // (fence char, fence length, info string, code, start line) — a fence only
+    // closes on a >= length run of the same char with no trailing info, per CommonMark.
+    let mut cur: Option<(char, usize, String, String, usize)> = None;
     for (i, line) in g.body.lines().enumerate() {
         let lineno = g.body_start_line + i;
         let trimmed = line.trim_start();
-        let marker_len = trimmed.chars().take_while(|&c| c == '`').count();
+        let marker = match trimmed.chars().next() {
+            Some('`') => '`',
+            Some('~') => '~',
+            _ => '\0',
+        };
+        let marker_len = trimmed.chars().take_while(|&c| c == marker).count();
         if cur.is_none() {
             if marker_len >= 3 {
                 let info = trimmed[marker_len..].trim().to_string();
-                cur = Some((marker_len, info, String::new(), lineno));
+                cur = Some((marker, marker_len, info, String::new(), lineno));
             }
             continue;
         }
-        let closing =
-            marker_len >= cur.as_ref().unwrap().0 && trimmed[marker_len..].trim().is_empty();
+        let closing = marker == cur.as_ref().unwrap().0
+            && marker_len >= cur.as_ref().unwrap().1
+            && trimmed[marker_len..].trim().is_empty();
         if !closing {
-            cur.as_mut().unwrap().2.push_str(line);
-            cur.as_mut().unwrap().2.push('\n');
+            cur.as_mut().unwrap().3.push_str(line);
+            cur.as_mut().unwrap().3.push('\n');
             continue;
         }
-        let (_, info, code, start) = cur.take().unwrap();
+        let (_, _, info, code, start) = cur.take().unwrap();
         let mut rust = false;
         let mut edition = None;
         let mut skipped = false;
@@ -467,10 +685,10 @@ fn extract_blocks(g: &Guide) -> Vec<Block> {
                     if EDITIONS.contains(&v) {
                         edition = Some(v.to_string());
                     } else {
-                        eprintln!(
+                        errors.push(format!(
                             "{}: unrecognized edition token `{tok}` in fence at line {start}",
                             g.path.display()
-                        );
+                        ));
                     }
                 }
                 _ => {}
@@ -486,13 +704,17 @@ fn extract_blocks(g: &Guide) -> Vec<Block> {
             });
         }
     }
-    if let Some((_, info, _, start)) = &cur {
-        eprintln!(
+    if let Some((_, _, info, _, start)) = &cur {
+        errors.push(format!(
             "{}: unclosed fence at line {start} (info `{info}`)",
             g.path.display()
-        );
+        ));
     }
-    blocks
+    if errors.is_empty() {
+        Ok(blocks)
+    } else {
+        Err(errors.join("\n"))
+    }
 }
 
 fn rustc_cmd(toolchain: Option<&str>) -> Command {
@@ -526,6 +748,60 @@ fn rustc_version(toolchain: Option<&str>) -> Result<Version, String> {
     Ok(v)
 }
 
+struct VerifyTempDir(PathBuf);
+
+impl Drop for VerifyTempDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+struct VerifyJob {
+    guide_id: String,
+    guide_path: String,
+    block_line: usize,
+    block_index: usize,
+    code: String,
+    edition: String,
+    expect_fail: bool,
+}
+
+fn run_verify_job(job: &VerifyJob, tmp: &Path, toolchain: Option<&str>) -> Result<(), String> {
+    let file = tmp.join(format!("{}-{}.rs", job.guide_id, job.block_index));
+    fs::write(&file, &job.code).map_err(|e| e.to_string())?;
+    let out = rustc_cmd(toolchain)
+        .args(["--edition", &job.edition])
+        .args([
+            "--crate-type",
+            "lib",
+            "--emit",
+            "metadata",
+            "--cap-lints",
+            "allow",
+        ])
+        .arg("--out-dir")
+        .arg(tmp)
+        .arg(&file)
+        .output()
+        .map_err(|e| e.to_string())?;
+    if out.status.success() == !job.expect_fail {
+        return Ok(());
+    }
+    let at = format!(
+        "{}:{} ({}-{})",
+        job.guide_path, job.block_line, job.guide_id, job.block_index
+    );
+    if job.expect_fail {
+        Err(format!("{at}: marked compile_fail but compiled"))
+    } else {
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        Err(format!(
+            "{at}\n{}",
+            stderr.lines().take(15).collect::<Vec<_>>().join("\n")
+        ))
+    }
+}
+
 fn cmd_verify(args: &[String]) -> Result<(), String> {
     let mut toolchain = None;
     let mut strict = false;
@@ -549,19 +825,22 @@ fn cmd_verify(args: &[String]) -> Result<(), String> {
     let tc_name = toolchain.unwrap_or("default");
     println!("verify: rustc {tc_version} (toolchain `{tc_name}`)");
 
-    // per-process dir: parallel `cargo xtask verify` runs don't race
+    // per-process dir: parallel `cargo xtask verify` runs don't race; Drop removes it.
     let tmp = out_dir().join(format!("verify-{}", std::process::id()));
     if tmp.exists() {
         fs::remove_dir_all(&tmp).map_err(|e| e.to_string())?;
     }
     fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
+    let _tmp_guard = VerifyTempDir(tmp.clone());
 
     let guides = discover_guides()?;
-    let (mut checked, mut skipped, mut failed) = (0usize, 0usize, vec![]);
+    let (mut skipped_guides, mut skipped_blocks) = (0usize, 0usize);
+    let mut jobs = vec![];
+    let mut failed = vec![];
     for g in &guides {
         let Some(since) = g.meta.since else { continue };
         if tc_version < since {
-            skipped += 1;
+            skipped_guides += 1;
             println!("skip {} (since {since} > rustc {tc_version})", g.meta.id);
             if strict {
                 failed.push(format!(
@@ -576,53 +855,52 @@ fn cmd_verify(args: &[String]) -> Result<(), String> {
         } else {
             g.meta.edition.as_str()
         };
-        for (n, b) in extract_blocks(g).iter().enumerate() {
+        for (n, b) in extract_blocks(g)?.iter().enumerate() {
             if b.skipped {
-                skipped += 1;
+                skipped_blocks += 1;
                 continue;
             }
-            let edition = b.edition.as_deref().unwrap_or(guide_edition);
-            let file = tmp.join(format!("{}-{n}.rs", g.meta.id));
-            fs::write(&file, &b.code).map_err(|e| e.to_string())?;
-            let out = rustc_cmd(toolchain)
-                .args(["--edition", edition])
-                .args([
-                    "--crate-type",
-                    "lib",
-                    "--emit",
-                    "metadata",
-                    "--cap-lints",
-                    "allow",
-                ])
-                .arg("--out-dir")
-                .arg(&tmp)
-                .arg(&file)
-                .output()
-                .map_err(|e| e.to_string())?;
-            if out.status.success() == !b.expect_fail {
-                checked += 1;
-            } else if b.expect_fail {
-                failed.push(format!(
-                    "{}:{} ({}-{}): marked compile_fail but compiled",
-                    g.path.display(),
-                    b.line,
-                    g.meta.id,
-                    n
-                ));
-            } else {
-                let stderr = String::from_utf8_lossy(&out.stderr);
-                failed.push(format!(
-                    "{}:{} ({}-{})\n{}",
-                    g.path.display(),
-                    b.line,
-                    g.meta.id,
-                    n,
-                    stderr.lines().take(15).collect::<Vec<_>>().join("\n")
-                ));
+            jobs.push(VerifyJob {
+                guide_id: g.meta.id.clone(),
+                guide_path: g.path.display().to_string(),
+                block_line: b.line,
+                block_index: n,
+                code: b.code.clone(),
+                edition: b.edition.as_deref().unwrap_or(guide_edition).to_string(),
+                expect_fail: b.expect_fail,
+            });
+        }
+    }
+
+    let workers = std::thread::available_parallelism()
+        .map_or(4, |n| n.get())
+        .min(jobs.len().max(1));
+    let chunk_len = jobs.len().div_ceil(workers).max(1);
+    let joined = std::thread::scope(|scope| {
+        let mut handles = vec![];
+        for chunk in jobs.chunks(chunk_len) {
+            handles.push(scope.spawn(|| {
+                chunk
+                    .iter()
+                    .map(|job| run_verify_job(job, &tmp, toolchain))
+                    .collect::<Vec<_>>()
+            }));
+        }
+        handles.into_iter().map(|h| h.join()).collect::<Vec<_>>()
+    });
+    let mut checked = 0usize;
+    for thread_result in joined {
+        let outcomes = thread_result.map_err(|_| "verify worker thread panicked".to_string())?;
+        for outcome in outcomes {
+            match outcome {
+                Ok(()) => checked += 1,
+                Err(e) => failed.push(e),
             }
         }
     }
-    println!("verify: {checked} block(s) checked, {skipped} skipped");
+    println!(
+        "verify: {checked} block(s) checked, {skipped_blocks} block(s) skipped, {skipped_guides} guide(s) skipped"
+    );
     if failed.is_empty() {
         Ok(())
     } else {
@@ -649,6 +927,7 @@ fn cmd_sync(args: &[String]) -> Result<(), String> {
     let mut since = Version(1, 85, 0);
     let mut file = None;
     let mut scaffold = false;
+    let mut check = false;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -665,6 +944,7 @@ fn cmd_sync(args: &[String]) -> Result<(), String> {
                 i += 1;
             }
             "--scaffold" => scaffold = true,
+            "--check" => check = true,
             a => return Err(format!("unknown sync flag `{a}`")),
         }
         i += 1;
@@ -700,7 +980,7 @@ fn cmd_sync(args: &[String]) -> Result<(), String> {
             ignored += 1;
             continue;
         }
-        let toks = norm_tokens(bullet);
+        let toks = norm_tokens(&coverage_text(bullet));
         // Coverage check BEFORE the ignore filter — an item matching a guide
         // keyword is reported covered even if an ignore token also hits.
         if corpus.iter().any(|kw| kw_matches(kw, &toks, false)) {
@@ -723,7 +1003,37 @@ fn cmd_sync(args: &[String]) -> Result<(), String> {
     if scaffold {
         write_skeletons(&uncovered)?;
     }
+    if check && !uncovered.is_empty() {
+        return Err(format!("{} uncovered item(s)", uncovered.len()));
+    }
     Ok(())
+}
+
+/// Remove Markdown link destinations before tokenizing. Otherwise every docs
+/// URL contributes low-signal tokens such as `std`, `macro`, or a type name
+/// from `struct.LazyLock.html`, which defeats precise coverage matching.
+fn coverage_text(s: &str) -> String {
+    let bytes = s.as_bytes();
+    let mut out = String::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'(' && i > 0 && bytes[i - 1] == b']' {
+            i += 1;
+            while i < bytes.len() && bytes[i] != b')' {
+                i += 1;
+            }
+            i = (i + 1).min(bytes.len());
+            continue;
+        }
+        let ch = s[i..]
+            .chars()
+            .next()
+            .ok_or("invalid utf-8 boundary")
+            .unwrap_or('\u{fffd}');
+        out.push(ch);
+        i += ch.len_utf8();
+    }
+    out
 }
 
 /// Tokenize for coverage matching: lowercase, `-`/`/` become spaces, then
@@ -739,21 +1049,27 @@ fn norm_tokens(s: &str) -> Vec<String> {
         .collect()
 }
 
-/// Does `seg` occur inside `tok` as a whole `::`-delimited chain?
-/// "from_fn" ∈ "vec::from_fn"; "mem::swap" ∈ "std::mem::swap" — but "str" ∉
-/// "abstract" and a 2-char `!` never matches "assert!".
-fn is_segment(seg: &str, tok: &str) -> bool {
-    seg.len() >= 3
-        && (tok == seg
-            || tok.starts_with(&format!("{seg}::"))
-            || tok.ends_with(&format!("::{seg}"))
-            || tok.contains(&format!("::{seg}::")))
+/// Does either chain name the other as a terminal `::` segment?
+/// `mem::swap` matches `std::mem::swap`, and `push_mut` matches
+/// `Vec::push_mut`; importantly, `LazyLock` does not match `LazyLock::get`,
+/// and a bare `std` token does not match every `std::*` API.
+fn is_suffix_chain(keyword: &str, token: &str) -> bool {
+    if keyword == token {
+        return true;
+    }
+    // A guide may name an API less fully than the release note
+    // (`mem::swap` covers `std::mem::swap`), but not the reverse: a qualified
+    // keyword must never match a shorter bare prose token such as `error`.
+    keyword.len() >= 3 && token.len() >= 3 && token.ends_with(&format!("::{keyword}"))
 }
 
 /// Does a guide keyword (or ignore line) cover a release bullet's tokens?
+/// Matching is terminal-chain based: bare type/module words cannot swallow
+/// APIs below that namespace, while unqualified method names can still match
+/// their fully-qualified terminal API token.
 /// Multi-token keywords match as a contiguous token window ("let else" covers
-/// "let-else"). Single tokens: exact match, `::`-segment match in either
-/// direction ("from_fn" covers `Vec::from_fn` and vice versa), or — for
+/// "let-else"). Single tokens use exact/terminal-chain matching ("from_fn"
+/// covers `Vec::from_fn` and `mem::swap` covers `std::mem::swap`) or — for
 /// keywords ending in `:` like `dep:`/`cargo::` — a token prefix.
 /// `prefix` additionally allows plain token prefixes ("socketaddrv" ⊂
 /// "socketaddrv4::set_ip"); only the ignore list opts in — guide keywords
@@ -768,10 +1084,7 @@ fn kw_matches(kw: &[String], toks: &[String], prefix: bool) -> bool {
             return toks.iter().any(|t| t.starts_with(k.as_str()));
         }
         return toks.iter().any(|t| {
-            t == k
-                || is_segment(k, t)
-                || is_segment(t, k)
-                || (prefix && k.len() >= 4 && t.starts_with(k.as_str()))
+            is_suffix_chain(k, t) || (prefix && k.len() >= 4 && t.starts_with(k.as_str()))
         });
     }
     toks.windows(kw.len()).any(|w| w == kw)
@@ -825,6 +1138,7 @@ fn parse_releases(text: &str, since: Version) -> Vec<(Version, String, String)> 
     for (i, line) in lines.iter().enumerate() {
         let t = line.trim();
         if t.is_empty() {
+            last_item = None;
             continue;
         }
         if is_setext_underline(t) {
@@ -956,4 +1270,87 @@ fn write_skeletons(uncovered: &[(&Version, &String, &String)]) -> Result<(), Str
         println!("scaffolded {}", path.display());
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scalar_unescapes_double_quotes() {
+        assert_eq!(
+            scalar(r#""c\"...\" literals""#).unwrap(),
+            "c\"...\" literals"
+        );
+        assert_eq!(
+            scalar(r#""concat!(\"str\", \"\\0\")""#).unwrap(),
+            "concat!(\"str\", \"\\0\")"
+        );
+    }
+
+    #[test]
+    fn list_keeps_commas_inside_quotes() {
+        let got = list(r#"["fetch_add(1, SeqCst)", "sort_by(|a,b|", 'x,y']"#).unwrap();
+        assert_eq!(got, vec!["fetch_add(1, SeqCst)", "sort_by(|a,b|", "x,y"]);
+    }
+
+    #[test]
+    fn list_rejects_unterminated_quotes() {
+        assert!(list(r#"["abc]"#).is_err());
+    }
+
+    #[test]
+    fn parse_meta_rejects_block_lists() {
+        let fm = "id: x\n  - abc\nkeywords: [x]\n";
+        let err = match parse_meta(fm, Path::new("x.md")) {
+            Err(e) => e,
+            Ok(_) => panic!("block list unexpectedly accepted"),
+        };
+        assert!(err.contains("block lists are not supported"));
+    }
+
+    #[test]
+    fn extract_blocks_rejects_bad_edition_and_unclosed_fence() {
+        let g = Guide {
+            path: PathBuf::from("guide.md"),
+            meta: Meta::default(),
+            body: "```rust,edition-2027\nfn x() {}\n```\n```rust\nfn y() {}\n".into(),
+            body_start_line: 10,
+        };
+        let err = match extract_blocks(&g) {
+            Err(e) => e,
+            Ok(_) => panic!("invalid fences unexpectedly accepted"),
+        };
+        assert!(err.contains("unrecognized edition token"));
+        assert!(err.contains("unclosed fence"));
+    }
+
+    #[test]
+    fn qualified_segments_match_but_bare_segments_do_not() {
+        let toks = norm_tokens(
+            "[`std::mem::swap`](https://doc.rust-lang.org/stable/std/mem/fn.swap.html)",
+        );
+        assert!(kw_matches(&norm_tokens("mem::swap"), &toks, false));
+        let lazy = norm_tokens(&coverage_text(
+            "[`LazyLock::get`](https://doc.rust-lang.org/stable/std/sync/struct.LazyLock.html#method.get)",
+        ));
+        assert!(!kw_matches(&norm_tokens("std::error::Error"), &lazy, false));
+        assert!(!kw_matches(&norm_tokens("LazyLock"), &lazy, false));
+        assert!(kw_matches(&norm_tokens("LazyLock::get"), &lazy, false));
+    }
+
+    #[test]
+    fn md_cell_escapes_pipes() {
+        assert_eq!(md_cell("a|b"), "a\\|b");
+    }
+
+    #[test]
+    fn parse_releases_reads_sections_and_continuations() {
+        let text = "Version 1.100.0 (2026-11-12)\n==========================\n\nLanguage\n--------\n\n- Stabilize `cfg_select!`\n  with continuation\n\nCargo\n-----\n\n- Add build.warnings\n";
+        let items = parse_releases(text, Version(1, 100, 0));
+        assert_eq!(items.len(), 2);
+        assert_eq!(items[0].1, "lang");
+        assert!(items[0].2.contains("with continuation"));
+        assert_eq!(items[1].1, "cargo");
+    }
 }

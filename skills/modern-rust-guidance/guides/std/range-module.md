@@ -1,11 +1,11 @@
 ---
 id: range-module
 title: "std::range — Copy, non-iterator range types"
-since: "1.95"
+since: "1.96"
 edition: any
-keywords: [range, std::range, Range, RangeInclusive, RangeFrom, RangeToInclusive, range::legacy, Copy range, iterator]
+keywords: [range, std::range, Range, RangeInclusive, RangeFrom, RangeToInclusive, range::legacy, Copy range, iterator, core::range::RangeFromIter]
 supersedes: [storing ops::Range fields, custom RangePair structs]
-legacy-patterns: ["std::ops::Range // stored in structs", "core::ops::RangeInclusive // as a value"]
+legacy-patterns: ["std::ops::Range", "core::ops::RangeInclusive"]
 category: std
 status: curated
 ---
@@ -32,7 +32,7 @@ fn expanded(r: Range<i32>) -> Vec<i32> {
 }
 ```
 
-Types: `Range`, `RangeInclusive`, `RangeFrom`, `RangeTo`, `RangeToInclusive`, `RangeFull` (`std::range` / `core::range`, iterators at `*Iter`; `RangeTo`/`RangeFull` re-exports arrived 1.98). Build via `Range::from(0..5)` / `RangeInclusive::from(1..=3)` — there is no `::new`.
+Types: `Range`, `RangeInclusive`, `RangeFrom`, `RangeTo`, `RangeToInclusive`, `RangeFull` (`std::range` / `core::range`, iterators at `*Iter`). `RangeInclusive` alone arrived in 1.95; `Range`/`RangeFrom`/`RangeToInclusive` in 1.96; `RangeTo`/`RangeFull` re-exports and `range::legacy` arrived in 1.98. Build via `Range::from(0..5)` / `RangeInclusive::from(1..=3)` — there is no `::new`.
 
 ## Legacy pattern to avoid
 
@@ -42,7 +42,7 @@ struct Old {
 }
 ```
 
-## Fallback for older Rust (< 1.95)
+## Fallback for older Rust (< 1.96)
 
 Store `(start, end)` pairs, or keep `ops::Range` and accept its non-`Copy` iterator semantics.
 

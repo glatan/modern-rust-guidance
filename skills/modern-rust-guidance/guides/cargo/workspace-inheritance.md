@@ -5,7 +5,7 @@ since: "1.64"
 edition: any
 keywords: [workspace, workspace.dependencies, inheritance, Cargo.toml, workspace.package, workspace.lints, monorepo, publish, multi-package]
 supersedes: [copy-pasted dependency versions across members, path+version drift]
-legacy-patterns: ["version = \"0.1.0\" // in every member", "[dependencies] serde = \"1\""]
+legacy-patterns: ["version = \"0.1.0\"", "[dependencies] serde = \"1\""]
 category: cargo
 status: curated
 ---

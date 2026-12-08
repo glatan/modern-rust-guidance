@@ -5,7 +5,7 @@ since: "1.65"
 edition: any
 keywords: [let else, refutable pattern, early return, guard, Option, Result, destructuring]
 supersedes: [match for early return, unwrap after is_none check]
-legacy-patterns: [".unwrap(); // after", "None => return", "is_none() { return"]
+legacy-patterns: [".unwrap();", "None => return", "is_none() { return"]
 category: lang
 status: curated
 ---

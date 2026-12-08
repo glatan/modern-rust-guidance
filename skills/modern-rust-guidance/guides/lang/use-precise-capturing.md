@@ -5,7 +5,7 @@ since: "1.82"
 edition: any
 keywords: [use bound, precise capturing, impl Trait, lifetime capture, RPIT, APIT]
 supersedes: [+ '_ workarounds, named type params to force capture]
-legacy-patterns: ["impl Iterator<Item = &'_", "+ 'a // to capture"]
+legacy-patterns: ["impl Iterator<Item = &'_", "+ 'a"]
 category: lang
 status: curated
 ---

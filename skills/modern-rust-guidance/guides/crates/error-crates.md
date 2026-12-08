@@ -5,7 +5,7 @@ since: "1.0"
 edition: any
 keywords: [thiserror, anyhow, error handling, Error trait, std::error::Error, Result, eyre, miette]
 supersedes: [failure crate, manual Error impls for libs, Box<dyn Error> everywhere]
-legacy-patterns: ["failure::", "err_msg", "Box<dyn Error> // as public API", "impl Error for"]
+legacy-patterns: ["failure::", "err_msg", "Box<dyn Error>", "impl Error for"]
 category: crates
 status: curated
 ---

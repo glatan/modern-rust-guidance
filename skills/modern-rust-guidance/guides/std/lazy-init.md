@@ -3,7 +3,7 @@ id: lazy-init
 title: "std::sync::{LazyLock, OnceLock} replaces lazy_static/once_cell"
 since: "1.80"
 edition: any
-keywords: [static, lazy, LazyLock, OnceLock, LazyCell, OnceCell, global state, initialization]
+keywords: [static, lazy, LazyLock, OnceLock, LazyCell, OnceCell, global state, initialization, LazyLock::get, LazyLock::get_mut, LazyLock::force_mut, LazyCell::get, LazyCell::get_mut, LazyCell::force_mut]
 supersedes: [lazy_static, once_cell, ctor, static mut init]
 legacy-patterns: ["lazy_static!", "once_cell::sync", "static mut", "ctor::ctor"]
 category: std
@@ -58,5 +58,6 @@ fn init() {
 
 - **`static LazyLock` can't capture**: `LazyLock::new` in `static` position needs a concrete `F` — unnameable closure types force the default `fn() -> T`, so only non-capturing closures/fn items work there. For captured init, use `OnceLock::get_or_init` inside a function where inference can name the type.
 - `OnceLock` is set-once: a second `set` returns `Err`. `get_or_init` races are resolved internally (winner's value is kept); `get_or_try_init` is still unstable — roll `match` manually.
-- `LazyLock` panics propagate normally (re-init on next deref); don't panic in the initializer if repeated calls must succeed.
+- 1.94 added non-initializing access/mutation: `LazyLock::get`/`LazyCell::get` return `Option<&T>` without forcing init, and `get_mut`/`force_mut` cover exclusive-access phases. 1.96 added `From<T>` for already-computed values.
+- `LazyLock` initializer panics poison the instance: the panic propagates, and every later access panics with “previously been poisoned” instead of retrying. Don't panic in initializers for recoverable global state.
 - Still prefer `const` when the value is const-computable — lazy init allocates at first use, `const` costs nothing.

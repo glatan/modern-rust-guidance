@@ -5,7 +5,7 @@ since: "1.86"
 edition: any
 keywords: [generics, dyn Trait, trait object, monomorphization, dynamic dispatch, impl Trait, Box<dyn>, vtable]
 supersedes: [Box<dyn Trait> by default, generics everywhere for flexibility]
-legacy-patterns: ["Box<dyn Iterator", "&dyn Display // in hot paths", "enum_dispatch"]
+legacy-patterns: ["Box<dyn Iterator", "&dyn Display", "enum_dispatch"]
 category: lang
 status: curated
 ---

@@ -65,7 +65,7 @@ fn scratch() -> std::io::Result<()> {
 
 ## Gotchas
 
-- **`dismiss` is an associated function, not a method**: `DropGuard::dismiss(g)`, not `g.dismiss()`. It takes `self` because dismissing consumes the guard.
+- **`dismiss` is an associated function, not a method**: `DropGuard::dismiss(g)`, not `g.dismiss()`. This is deliberate: `DropGuard` implements `Deref`/`DerefMut` to `T`, and an inherent `g.dismiss()` method would shadow or collide with a same-named method on the wrapped type. It is the smart-pointer API idiom also seen in `Arc::clone`/`ManuallyDrop::into_inner`.
 - The closure is `FnOnce(T)` — it *consumes* the wrapped value; perfect for `remove_file(path)`-style cleanup, wrong shape if cleanup must leave the value usable (share via `Rc`/`&mut` as `T` instead — `DropGuard<&mut Vec<T>, _>` as in the example).
 - Runs during panic unwinding: keep cleanup infallible — a panic inside the drop closure aborts the process.
 - Dismissing drops the closure's captured variables (per docs) — `mem::forget` would leak them; prefer `dismiss`.

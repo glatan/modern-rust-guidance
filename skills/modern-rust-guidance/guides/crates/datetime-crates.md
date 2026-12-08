@@ -5,7 +5,7 @@ since: "1.0"
 edition: any
 keywords: [jiff, chrono, time crate, SystemTime, Instant, Duration, timezone, datetime]
 supersedes: [chrono as the default pick]
-legacy-patterns: ["chrono::", "time::", "SystemTime::now() // for calendar math"]
+legacy-patterns: ["chrono::", "time::", "SystemTime::now()"]
 category: crates
 status: curated
 ---

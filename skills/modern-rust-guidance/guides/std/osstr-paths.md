@@ -3,9 +3,9 @@ id: osstr-paths
 title: "OsStr/OsString/Path — non-UTF8 string handling"
 since: "1.99"
 edition: any
-keywords: [OsStr, OsString, Path, PathBuf, as_encoded_bytes, display, to_str, WTF-8, is_empty, from_utf8_lossy_owned, from_utf16le_lossy, home_dir]
+keywords: [OsStr, OsString, Path, PathBuf, as_encoded_bytes, display, to_str, WTF-8, is_empty, from_utf8_lossy_owned, from_utf16le_lossy, home_dir, env::home_dir]
 supersedes: [to_str().unwrap() on user paths, lossy everywhere]
-legacy-patterns: [".to_str().unwrap()", ".to_string_lossy() // then forget it was lossy", "OsStr::from_encoded_bytes_unchecked"]
+legacy-patterns: [".to_str().unwrap()", ".to_string_lossy()", "OsStr::from_encoded_bytes_unchecked"]
 category: std
 status: curated
 ---

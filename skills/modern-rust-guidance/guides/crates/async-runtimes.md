@@ -5,7 +5,7 @@ since: "1.0"
 edition: any
 keywords: [tokio, async-std, smol, embassy, async runtime, runtime selection, block_on]
 supersedes: [async-std for new projects]
-legacy-patterns: ["async_std::", "tokio::main // in a library", "futures::executor::block_on // in prod"]
+legacy-patterns: ["async_std::", "tokio::main", "futures::executor::block_on"]
 category: crates
 status: curated
 ---

@@ -3,9 +3,9 @@ id: assert-macros
 title: "assert! family + todo!/unimplemented!/unreachable! — the right macro for the intent"
 since: "1.0"
 edition: any
-keywords: [assert, assert_eq, assert_ne, debug_assert, unreachable, todo, unimplemented, panic]
+keywords: [assert, assert_eq, assert_ne, assert_matches, debug_assert_matches, debug_assert, unreachable, todo, unimplemented, panic]
 supersedes: [panic! for invariant checks, unimplemented! for scaffolding]
-legacy-patterns: ["panic!(\"unreachable\")", "unimplemented!()", "assert!(x == y) // over assert_eq!"]
+legacy-patterns: ["panic!(\"unreachable\")", "unimplemented!()", "assert!(x == y)"]
 category: std
 status: curated
 ---
@@ -49,7 +49,7 @@ panic!("not reached"); // unreachable!() documents the intent
 - `unimplemented!` ≠ `todo!`: `unimplemented!` = "this API stub is permanent-ish" (trait method you can't support); `todo!` = "will fill in" — both panic identically, but grep-ability and docs differ.
 - `debug_assert!`/`debug_assert_eq!`/`debug_assert_ne!` compile out in release — never put **side effects** inside them.
 - `unreachable!` in a reachable spot is just a panic — `unreachable_unchecked` (unsafe, real UB-if-hit) is the optimizer-hint variant; use sparingly.
-- `assert!(matches!(x, P))` → `matches!` gives poor diffs; `assert_matches!` is still nightly — write a match or use `matches!` + explicit panic message.
+- `assert!(matches!(x, P))` → since 1.96 use `use std::assert_matches;` + `assert_matches!(x, P)` (and `debug_assert_matches!`). They are intentionally **not in the prelude** because third-party macros use the same names, but their failure output includes the `Debug` value.
 - `assert_eq!` requires `PartialEq + Debug` — for floats use `abs_diff_eq` patterns (`assert!((a-b).abs() < EPS)` or `approx`/`float-cmp` crates).
 - `#[should_panic]`/`catch_unwind` for testing panic paths — `panic::set_hook` for custom reporting.
 - `compile_error!` for cfg-time assertions; `static_assertions` crate for const-time type checks.

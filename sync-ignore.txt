@@ -1,5 +1,5 @@
 # RELEASES.md bullets intentionally not covered by guides.
-# One lowercase substring per line, matched against the bullet text.
+# One token pattern per line, matched with the same token/boundary rules as guide keywords.
 
 # compiler internals / platform minutiae — not agent-facing patterns
 target feature
@@ -197,3 +197,136 @@ for saturating
 buildhasher
 noop
 *mut t>::replace
+
+# strict-matcher audit: narrow API/impl-matrix/const-promotion items intentionally not expanded into guides
+std::sys::pal::sgx::waitqueue::unsafe_list
+IntoIterator
+core::ffi::VaList
+core::alloc::Layout::for_value_raw
+string::FromUtf8Error::into_utf8_lossy
+String::from_utf16le
+String::from_utf16be
+String::from_utf16be_lossy
+PathBuf::into_string
+core::range::RangeToInclusiveIter
+core::range::RangeIter
+AtomicPtr::try_update
+AtomicBool::try_update
+AtomicIn::update
+AtomicIn::try_update
+AtomicUn::update
+AtomicUn::try_update
+core::range::RangeInclusiveIter
+Layout::dangling_ptr
+Layout::repeat
+Layout::repeat_packed
+Layout::extend_packed
+core::arch::aarch64::__jcvt
+ControlFlow::is_break
+<[T]>::element_offset
+config include key
+VecDeque::pop_front_if
+VecDeque::pop_back_if
+Duration::from_nanos_u128
+char::MAX_LEN_UTF8
+char::MAX_LEN_UTF16
+Iterator::eq
+Location::file_as_c_str
+RwLockWriteGuard::downgrade
+<[_]>::rotate_left
+<[_]>::rotate_right
+Path::file_prefix
+AtomicPtr::fetch_ptr_add
+AtomicPtr::fetch_ptr_sub
+AtomicPtr::fetch_byte_add
+AtomicPtr::fetch_byte_sub
+AtomicPtr::fetch_or
+AtomicPtr::fetch_and
+AtomicPtr::fetch_xor
+PanicHookInfo::payload_as_str
+core::array::repeat
+PathBuf::add_extension
+PathBuf::with_added_extension
+Duration::from_mins
+Duration::from_hours
+Cell::as_array_of_cells
+str::ceil_char_boundary
+str::floor_char_boundary
+<[T; N]>::each_ref
+<[T; N]>::each_mut
+OsString::new
+PathBuf::new
+TypeId::of
+impl Hash for IntErrorKind
+<[T]>::reverse
+NonNull::from_ref
+NonNull::from_mut
+NonNull::expose_provenance
+OsString::leak
+PathBuf::leak
+Result::flatten
+std::os::linux::net::TcpStreamExt::set_quickack
+<[u8]>::eq_ignore_ascii_case
+str::eq_ignore_ascii_case
+Cell::update
+hint::select_unpredictable
+<[T]>::as_chunks_mut
+<[T]>::as_chunks_unchecked
+<[T]>::as_chunks_unchecked_mut
+<[T]>::as_rchunks
+<[T]>::as_rchunks_mut
+Cell::replace
+Cell::get
+Cell::get_mut
+Cell::from_mut
+Cell::as_slice_of_cells
+<[T]>::split_off
+<[T]>::split_off_mut
+<[T]>::split_off_first
+<[T]>::split_off_first_mut
+<[T]>::split_off_last
+<[T]>::split_off_last_mut
+String::extend_from_within
+core::str::from_utf8_mut
+<[T]>::copy_from_slice
+SocketAddr::set_ip
+SocketAddr::set_port
+char::is_whitespace
+<[[T; N]]>::as_flattened
+<[[T; N]]>::as_flattened_mut
+String::into_bytes
+String::as_str
+String::capacity
+String::as_bytes
+String::len
+String::as_mut_str
+String::as_mut_vec
+feat package add --exclude-lockfile flag
+<[_]>::get_disjoint_mut
+<[_]>::get_disjoint_unchecked_mut
+slice::GetDisjointMutError
+HashMap::get_disjoint_mut
+HashMap::get_disjoint_unchecked_mut
+NonZero::count_ones
+sync::Once::wait
+sync::Once::wait_force
+sync::OnceLock::wait
+str::is_char_boundary
+str::split_at_checked
+str::split_at_mut
+str::split_at_mut_checked
+io::ErrorKind::QuotaExceeded
+io::ErrorKind::CrossesDevices
+Layout::for_value
+Layout::align_to
+Layout::pad_to_align
+Layout::extend
+NonNull::new
+ENOTSUP
+CVE-2026-5222
+ControlFlow::is_continue
+as_mut_slice
+[T; N]::from_fn
+zlib-rs
+SourceID
+doesn't look like a cargo target directory

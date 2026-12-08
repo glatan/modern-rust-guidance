@@ -3,9 +3,9 @@ id: unsafe-toolkit
 title: "Modern unsafe surface: &raw, NonNull, MaybeUninit, UnsafeCell, provenance"
 since: "1.84"
 edition: any
-keywords: [unsafe, &raw, addr_of, NonNull, MaybeUninit, UnsafeCell, strict provenance, exposed, without_provenance, assume_init, as_ref_unchecked, as_mut_unchecked, size_of_val_raw, align_of_val_raw, swap_nonoverlapping, Box::as_ptr, as_mut_ptr, as_array, as_mut_array, offset_from_unsigned, byte_offset_from_unsigned, with_exposed_provenance]
+keywords: [unsafe, &raw, addr_of, NonNull, MaybeUninit, UnsafeCell, UnsafeCell::replace, strict provenance, exposed, without_provenance, assume_init, as_ref_unchecked, as_mut_unchecked, size_of_val_raw, align_of_val_raw, swap_nonoverlapping, Box::as_ptr, as_mut_ptr, as_array, as_mut_array, offset_from_unsigned, byte_offset_from_unsigned, with_exposed_provenance, ptr::with_exposed_provenance_mut]
 supersedes: [&x as *const, mem::uninitialized, ptr::read_unaligned on aligned data]
-legacy-patterns: ["mem::uninitialized", "&x as *const T", "ptr as usize // then back", "assume_init("]
+legacy-patterns: ["mem::uninitialized", "&x as *const T", "ptr as usize", "assume_init("]
 category: lang
 status: curated
 ---
@@ -49,7 +49,7 @@ fn raw_ops(x: &mut u32, init: &mut MaybeUninit<[u32; 4]>) {
 - **`NonNull<T>`** over `*mut T` for "never null" — enables `Option<NonNull>` niche; `NonNull::dangling()` for empty.
 - **Provenance**: `ptr.with_exposed_provenance(addr)`/`without_provenance`/`expose_provenance` (1.84) — int-ptr round-trips lose provenance; `map_addr`/`wrapping_add` on pointers keep it.
 - `(*const T).as_ref_unchecked()`/`(*mut T).as_mut_unchecked()` (1.95) — `&*ptr` spelled as a method, still `unsafe`.
-- `Box::as_ptr`/`Box::as_mut_ptr` (1.98) — raw pointer out of a `Box` **without** consuming it; `into_raw` remains the consuming version.
+- `Box::as_ptr`/`Box::as_mut_ptr` (1.98) — raw pointer out of a `Box` **without** consuming it; `into_raw` remains the consuming version. For memory later reclaimed, prefer `Box::into_non_null` (1.99)/`into_raw` over `Box::leak`; `leak` is for program-lifetime leaks, not round-trip ownership.
 - `mem::size_of_val_raw`/`align_of_val_raw` (1.99) — DST metadata questions (`size_of_val` needs `&T`; `_raw` works on raw pointees).
 - `ptr::swap_nonoverlapping(x, y, n)` (1.27, `const` 1.88) — typed `ptr::swap` for `n` elements; `copy_nonoverlapping` stays the memcpy.
 - **`UnsafeCell`** is the only legal interior-mut-through-`&` — `Cell`/`RefCell`/`Mutex` wrap it; `UnsafeCell::as_mut_unchecked` (1.100) replaces `&mut *cell.get()`.

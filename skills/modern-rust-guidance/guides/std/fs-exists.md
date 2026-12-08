@@ -3,7 +3,7 @@ id: fs-exists
 title: "std::fs::exists — Result-returning existence check"
 since: "1.81"
 edition: any
-keywords: [fs::exists, Path::exists, file exists, TOCTOU, io::Result, File::lock, File::unlock, try_lock, lock_shared]
+keywords: [fs::exists, Path::exists, file exists, TOCTOU, io::Result, File::lock, File::unlock, File::try_lock, File::try_lock_shared, try_lock, lock_shared]
 supersedes: [Path::exists for correctness-sensitive checks]
 legacy-patterns: [".exists()", "try_exists"]
 category: std

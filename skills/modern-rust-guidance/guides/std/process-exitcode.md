@@ -5,7 +5,7 @@ since: "1.61"
 edition: any
 keywords: [ExitCode, Termination, main return, process::exit, exit status, Command, env_clear, exit_ok]
 supersedes: [std::process::exit(n) calls, returning () and printing errors]
-legacy-patterns: ["process::exit(1)", "fn main() { } // + exit() calls", "std::os::unix::process::ExitStatusExt"]
+legacy-patterns: ["process::exit(1)", "fn main() { }", "std::os::unix::process::ExitStatusExt"]
 category: std
 status: curated
 ---

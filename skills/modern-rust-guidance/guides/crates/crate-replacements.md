@@ -21,6 +21,7 @@ Before `cargo add` — and when touching a `Cargo.toml` that accumulated deps ov
 | Legacy / avoid | Use instead | Why |
 |---|---|---|
 | `lazy_static`, `once_cell` | `std::sync::{LazyLock, OnceLock}`, `std::cell::{LazyCell, OnceCell}` | Absorbed into std (1.70/1.80). See `lazy-init`. |
+| `cfg-if` | `std::cfg_select!` | Standard macro since 1.95; syntax differs, so migrate deliberately. See `lang/cfg-select`. |
 | `scopeguard`, `defer` | `std::mem::DropGuard` | In std since 1.100. See `dropguard`. |
 | `allocator_api2` | `std::alloc::Allocator` | Polyfill for the now-stable trait (1.100). |
 | `structopt` | `clap` (derive feature) | structopt merged into clap 3+. |

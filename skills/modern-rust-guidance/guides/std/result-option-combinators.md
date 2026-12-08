@@ -1,11 +1,11 @@
 ---
 id: result-option-combinators
 title: "Option/Result combinator roundup — and the bool bridge"
-since: "1.82"
+since: "1.98"
 edition: any
-keywords: [Option, Result, combinators, is_some_and, is_none_or, inspect, ok_or_else, map_or, bool]
+keywords: [Option, Result, combinators, is_some_and, is_none_or, inspect, ok_or_else, map_or, map_or_default, bool, bool::toggle, bool::ok_or, bool::ok_or_else]
 supersedes: [match arms for single transforms, is_some() + unwrap() pairs]
-legacy-patterns: [".is_some() && ", ".unwrap() // after check", "match x { Some", "Some(x) => x,"]
+legacy-patterns: [".is_some() && ", ".unwrap()", "match x { Some", "Some(x) => x,"]
 category: std
 status: curated
 ---
@@ -48,12 +48,12 @@ fn bridge(flag: bool, v: u32) -> Option<u32> {
 }
 
 fn check(flag: bool) -> Result<(), &'static str> {
-    flag.then_some(()).ok_or("not set")?; // bool::ok_or for the error path
+    flag.ok_or("not set")?; // bool::ok_or for the error path
     Ok(())
 }
 ```
 
-`bool::toggle` (1.100): `b.toggle()` flips in place — replaces `b = !b` noise.
+`bool::toggle` (1.100): `b.toggle()` flips in place — replaces `b = !b` noise. `map_or_default` (1.98) is the concise form of `map_or(Default::default(), f)` on both `Option` and `Result`.
 
 ## Legacy pattern to avoid
 
@@ -64,7 +64,7 @@ match res { Ok(v) => v, Err(_) => fallback() } // -> unwrap_or_else
 
 ## Fallback
 
-All named methods are pre-1.82 except the newest — check per-method versions in the table above and pick what the project MSRV allows.
+All named methods are pre-1.98 except the newest — check per-method versions in the table above and pick what the project MSRV allows.
 
 ## Gotchas
 

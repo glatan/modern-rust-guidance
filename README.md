@@ -4,9 +4,10 @@ Keep your coding agent up to date with **modern Rust** — an agent-skill port o
 [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance)
 for the Rust toolchain. Coverage: **stable Rust ≤ 1.100.0** (explicit cutoff; nightly excluded).
 
-Release-note coverage is exhaustive for **1.85 → 1.100** (`cargo xtask sync` reports
-0 uncovered, 91 intentionally ignored as non-guidance — token/boundary-aware matching,
-not raw substring). Older versions are curated
+Release-note coverage is exhaustive for **1.85 → 1.100**: `cargo xtask sync --check`
+requires every item either to match a curated guide or to have an explicit entry in
+`sync-ignore.txt` explaining it as non-guidance. Matching is token/boundary-aware and
+based on terminal API chains, not raw substrings. Older versions are curated
 only where they remain mistake-prone (`let-else`, `Cow`, entry API, …) — we do not
 backfill release notes systematically; add older guides when you observe an agent
 actually getting them wrong.
@@ -37,9 +38,11 @@ xtask/                  # maintenance pipeline (zero-dep, edition 2024)
 ./install.sh
 ```
 
-Links `skills/modern-rust-guidance` into `~/.agents/skills` and `~/.config/devin/skills`
-(plus `~/.claude/skills` if present), and copies it into Devin Desktop's Windows
-`%APPDATA%\devin\skills`. Re-run after corpus updates to refresh the copies.
+Links `skills/modern-rust-guidance` into `~/.agents/skills`. In automatic mode it
+also links/copies into Devin, Claude, and Windows Devin skill directories only when
+their parent directories already exist; use `--target devin`, `--target claude`,
+`--target windows`, or `--target all` to request a target explicitly. Re-run after
+corpus updates to refresh copied locations.
 
 Or drop `skills/modern-rust-guidance/` into any project's `.devin/skills/`,
 `.agents/skills/`, or `.claude/skills/` — it's a standard Agent Skills package.
@@ -53,6 +56,7 @@ cargo xtask verify    # compile-check every ```rust block against rustc
 cargo xtask verify --toolchain 1.85.0   # gate by an older toolchain
 cargo xtask index --check     # diff-only freshness check (also run by lint)
 cargo xtask sync      # diff RELEASES.md vs corpus: what's missing
+cargo xtask sync --check  # fail if any release item lacks coverage/an explicit ignore
 cargo xtask sync --since 1.85 --file target/xtask/RELEASES.md  # local file, floor
 cargo xtask sync --scaffold   # write _staging skeletons for missing items
 ```

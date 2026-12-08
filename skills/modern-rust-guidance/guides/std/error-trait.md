@@ -5,7 +5,7 @@ since: "1.81"
 edition: any
 keywords: [Error trait, source, Display, Debug, error chain, From, std::error, core::error]
 supersedes: [failure crate impls, Box<dyn Error> without source]
-legacy-patterns: ["failure::Fail", "description() // deprecated", "fn cause("]
+legacy-patterns: ["failure::Fail", "description()", "fn cause("]
 category: std
 status: curated
 ---

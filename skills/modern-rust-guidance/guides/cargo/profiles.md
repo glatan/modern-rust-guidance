@@ -5,7 +5,7 @@ since: "1.59"
 edition: any
 keywords: [profile, opt-level, lto, codegen-units, strip, debug, release, panic, workspace profile]
 supersedes: [RUSTFLAGS for profile concerns, strip via post-build]
-legacy-patterns: ["RUSTFLAGS=\"-C lto", "[profile.release] // empty", "panic = \"abort\" // in dev"]
+legacy-patterns: ["RUSTFLAGS=\"-C lto", "[profile.release]", "panic = \"abort\""]
 category: cargo
 status: curated
 ---

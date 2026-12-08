@@ -5,7 +5,7 @@ since: "1.87"
 edition: any
 keywords: [From, Into, TryFrom, AsRef, Borrow, Deref, Infallible, identity, conversion]
 supersedes: [ad-hoc to_* methods, manual From boilerplate where blanket covers]
-legacy-patterns: [".into() // type annotation hunt", "impl Into<X> for", "to_string() // for From"]
+legacy-patterns: [".into()", "impl Into<X> for", "to_string()"]
 category: std
 status: curated
 ---

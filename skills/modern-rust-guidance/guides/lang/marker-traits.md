@@ -5,7 +5,7 @@ since: "1.85"
 edition: any
 keywords: [Send, Sync, Unpin, Copy, Clone, Sized, PhantomData, auto traits, marker traits, ?Sized, do_not_recommend, diagnostic]
 supersedes: [unsafe impl Send/Sync to silence errors]
-legacy-patterns: ["unsafe impl Send for", "unsafe impl Sync for", "PhantomData<T> // guessed variance"]
+legacy-patterns: ["unsafe impl Send for", "unsafe impl Sync for", "PhantomData<T>"]
 category: lang
 status: curated
 ---

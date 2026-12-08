@@ -5,7 +5,7 @@ since: "1.60"
 edition: any
 keywords: [features, dep:, optional dependency, weak dependency, cfg(feature), cargo features]
 supersedes: [implicit features from optional deps, implicit feature naming]
-legacy-patterns: ["serde = { optional = true }", "feature = \"serde\" // implicit", "[features] default ="]
+legacy-patterns: ["serde = { optional = true }", "feature = \"serde\"", "[features] default ="]
 category: cargo
 status: curated
 ---

@@ -3,7 +3,7 @@ id: smart-ptr-map
 title: "Box::map / Rc::map / Arc::map / Box::take — transform the contents"
 since: "1.100"
 edition: any
-keywords: [Arc::map, Rc::map, Box::map, Box::take, new_zeroed, new_zeroed_slice, transform, smart pointer]
+keywords: [Arc::map, Rc::map, Box::map, Box::take, new_zeroed, new_zeroed_slice, transform, smart pointer, Box::into_non_null, Box::into_raw, Box::leak]
 supersedes: [Arc::new(transform(&*arc)), Box::new(f(*boxed))]
 legacy-patterns: ["Rc::new(f(&*rc))", "Box::new(transform(*boxed))"]
 category: std
@@ -53,6 +53,8 @@ fn recycle(b: Box<u32>) -> (u32, Box<MaybeUninit<u32>>) {
 ```
 
 `Box::new_zeroed()`/`Rc::new_zeroed()` (1.92) allocate pre-zeroed memory — pair with `assume_init` for FFI buffers and large POD structs where zero is a valid bit pattern.
+
+For intentionally unmanaged memory, prefer `Box::into_non_null` (1.99) or `Box::into_raw` over `Box::leak` when the allocation may later be reclaimed. Since 1.99 the std docs explicitly recommend **against** round-trip unleaking after `leak`; reserve `leak` for memory that lives for the rest of the program.
 
 ## Legacy pattern to avoid
 

@@ -5,7 +5,7 @@ since: "1.0"
 edition: any
 keywords: [clap, arg parsing, CLI, argh, lexopt, pico-args, structopt, derive]
 supersedes: [structopt crate, manual env::args parsing for non-trivial CLIs]
-legacy-patterns: ["structopt", "std::env::args() // + manual flag parsing", "getopts"]
+legacy-patterns: ["structopt", "std::env::args()", "getopts"]
 category: crates
 status: curated
 ---

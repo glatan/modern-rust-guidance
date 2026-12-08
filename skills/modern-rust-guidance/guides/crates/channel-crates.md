@@ -5,7 +5,7 @@ since: "1.0"
 edition: any
 keywords: [channel, mpsc, crossbeam, flume, tokio::sync, broadcast, oneshot, watch]
 supersedes: [std::sync::mpsc as the only option]
-legacy-patterns: ["std::sync::mpsc::channel()", "crossbeam::channel // everywhere"]
+legacy-patterns: ["std::sync::mpsc::channel()", "crossbeam::channel"]
 category: crates
 status: curated
 ---

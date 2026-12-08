@@ -33,7 +33,7 @@ status: curated
 
 - `tail_expr_drop_order`: tail-expression temporaries drop *before* locals in 2024 (was: after). `cargo fix --edition` inserts `.into()`/`let` bindings where behavior changes — review them, don't merge blind.
 - `if let` scrutinee temporaries: scope tightened so `if let PAT = EXPR` drops `EXPR`'s temporaries before the `else` arm — fixes long-standing `let`-temp footguns.
-- `impl Trait` captures *all* lifetimes by default (RPIT/APIT); opt out with `+ use<'a, T>` precise capturing (syntax itself stable since 1.82 in all editions).
+- `impl Trait` in return position captures *all* lifetimes by default in 2024 (RPIT, including RPITIT); opt out with `+ use<'a, T>` precise capturing (syntax itself stable since 1.82 in all editions). APIT still matters because its anonymous type parameters are in scope for an RPIT, but `use<>` cannot name them unless you rewrite them as explicit generics.
 - Prelude additions: `Future`, `IntoFuture` (`AsyncFn*` joined in 1.85, all editions).
 - `macro_rules` `expr` fragments now also match `const`/`_`/inline-const — `expr_2021` recovers old matching if a macro depended on it.
 

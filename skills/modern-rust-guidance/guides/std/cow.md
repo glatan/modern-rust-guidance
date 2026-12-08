@@ -5,7 +5,7 @@ since: "1.56"
 edition: any
 keywords: [Cow, borrow, clone-on-write, String, str, Path, lifetime]
 supersedes: [to_owned() unconditional clones in return position]
-legacy-patterns: ["to_string() // always-alloc returns", "fn f() -> String // borrowed input!", "std::borrow::Cow::Borrowed("]
+legacy-patterns: ["to_string()", "fn f() -> String", "std::borrow::Cow::Borrowed("]
 category: std
 status: curated
 ---

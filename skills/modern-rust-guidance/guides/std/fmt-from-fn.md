@@ -3,7 +3,7 @@ id: fmt-from-fn
 title: "fmt::from_fn + fmt::NumBuffer — formatting without impl boilerplate"
 since: "1.99"
 edition: any
-keywords: [fmt::from_fn, Display, Debug, NumBuffer, formatting, write!]
+keywords: [fmt::from_fn, std::fmt::from_fn, std::fmt::FromFn, Display, Debug, NumBuffer, formatting, write!]
 supersedes: [wrapper struct + impl Display for one-off formatting]
 legacy-patterns: ["struct Wrapper", "impl fmt::Display for"]
 category: std

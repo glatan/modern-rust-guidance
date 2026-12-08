@@ -5,7 +5,7 @@ since: "1.0"
 edition: any
 keywords: [testing, rstest, proptest, insta, criterion, mockall, cargo test, snapshot, property testing, benchmark]
 supersedes: [macro_rules-generated test tables, external test frameworks]
-legacy-patterns: ["#[test] // copy-pasted tables", "extern crate test // nightly benches"]
+legacy-patterns: ["#[test]", "extern crate test"]
 category: crates
 status: curated
 ---

@@ -5,7 +5,7 @@ since: "1.100"
 edition: any
 keywords: [conjure_zst, ZST, zero-sized, unsafe, transmute, MaybeUninit]
 supersedes: [transmute(()), MaybeUninit::assume_init for ZSTs]
-legacy-patterns: ["transmute(())", "assume_init() // for ZST", "zeroed() // for ZST"]
+legacy-patterns: ["transmute(())", "assume_init()", "zeroed()"]
 category: std
 status: curated
 ---

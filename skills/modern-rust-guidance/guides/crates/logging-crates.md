@@ -5,7 +5,7 @@ since: "1.0"
 edition: any
 keywords: [log, tracing, env_logger, tracing-subscriber, logging, eprintln, println]
 supersedes: [println! debugging in libraries]
-legacy-patterns: ["println!(\"debug", "eprintln! // for progress", "log4rs"]
+legacy-patterns: ["println!(\"debug", "eprintln!", "log4rs"]
 category: crates
 status: curated
 ---
