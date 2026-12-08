@@ -28,6 +28,7 @@ status: curated
 
 - `&T: Send` iff `T: Sync` — sharing a reference across threads needs `Sync`.
 - `Rc`/`RefCell`/`UnsafeCell`-ish types are `!Sync`; `Rc` is `!Send` too (`Cell`/`RefCell` are `Send` when `T: Send`, but `!Sync` — cell state can't be shared).
+- `PhantomData<T>` is not a variance guess or a way to silence compiler errors — choose the ownership/borrowing shape deliberately.
 - `PhantomData<T>` controls variance/drop-check/auto-traits: `PhantomData<T>` = owns `T` (covariant, `Send`/`Sync` inherited); `PhantomData<&'a T>` = borrows `T` for `'a`; `PhantomData<fn() -> T>` = contravariant-and-`Send/Sync`-free pattern for raw pointers.
 
 ```rust

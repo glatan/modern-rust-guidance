@@ -3,7 +3,7 @@ id: int-math-helpers
 title: "Integer math helpers: div_ceil, midpoint, ilog, bit_width, next_multiple"
 since: "1.97"
 edition: any
-keywords: [div_ceil, checked_div_ceil, midpoint, ilog2, ilog10, bit_width, next_multiple_of, next_power_of_two, integer, carrying_add, carrying_mul, checked_signed_diff, sub_signed, unchecked_neg, unchecked_shl, unchecked_shr, is_multiple_of, cast_signed, cast_unsigned, unbounded_shl, unbounded_shr, unbounded, strict_add, strict_sub, strict_abs, strict_add_unsigned, strict_sub_unsigned, strict_add_signed, strict_sub_signed, checked_sub_signed, overflowing_sub_signed, saturating_sub_signed, wrapping_sub_signed, borrowing_sub, carrying_mul_add]
+keywords: [div_ceil, checked_div_ceil, midpoint, ilog2, ilog10, bit_width, next_multiple_of, next_power_of_two, integer, carrying_add, carrying_mul, checked_signed_diff, sub_signed, unchecked_neg, unchecked_shl, unchecked_shr, is_multiple_of, cast_signed, cast_unsigned, unbounded_shl, unbounded_shr, unbounded left right shift, unbounded, strict_add, strict_sub, strict_abs, strict_add_unsigned, strict_sub_unsigned, strict_add_signed, strict_sub_signed, checked_sub_signed, overflowing_sub_signed, saturating_sub_signed, wrapping_sub_signed, borrowing_sub, carrying_mul_add]
 supersedes: [(a + b - 1) / b, manual bit fiddling]
 legacy-patterns: ["(a + b - 1) / b", "32 - x.leading_zeros()", "f32::log2"]
 category: std

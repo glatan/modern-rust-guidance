@@ -3,7 +3,7 @@ id: result-option-combinators
 title: "Option/Result combinator roundup — and the bool bridge"
 since: "1.98"
 edition: any
-keywords: [Option, Result, combinators, is_some_and, is_none_or, inspect, ok_or_else, map_or, map_or_default, bool, bool::toggle, bool::ok_or, bool::ok_or_else]
+keywords: [Option, Result, combinators, is_some_and, is_none_or, inspect, ok_or_else, map_or, map_or_default, Result::flatten, bool, bool::toggle, bool::ok_or, bool::ok_or_else]
 supersedes: [match arms for single transforms, is_some() + unwrap() pairs]
 legacy-patterns: [".is_some() && ", ".unwrap()", "match x { Some", "Some(x) => x,"]
 category: std
@@ -35,7 +35,7 @@ fn demo(opt: Option<u32>, name: Option<String>, res: Result<u32, String>, flag: 
         .unwrap_or_else(|_| 0);
 
     // Shape changes:
-    let _flat = opt.map(Some).flatten(); // Option<Option<T>> -> Option<T>
+    let _flat = opt.map(Some).flatten(); // Option<Option<T>> -> Option<T>; Result::flatten (1.89) is the Result analogue
     let _as_ref = name.as_deref(); // Option<String> -> Option<&str>
     let _pair = opt.zip(res.clone().ok()); // (Option, Option) -> Option<(a,b)>
 }

@@ -3,7 +3,7 @@ id: vec-new-apis
 title: "Vec::from_fn / from_parts / push_mut — new Vec & deque APIs (1.95–1.100)"
 since: "1.100"
 edition: any
-keywords: [Vec::from_fn, Vec::from_parts, push_mut, insert_mut, push_front_mut, push_back_mut, VecDeque, LinkedList, array::from_fn, retain_back, extract_if, ExtractIf, Vec::pop_if, vec::len, vec::capacity, vec::as_ptr, vec::as_mut_ptr, vec::as_slice, vec::as_mut_slice, into_parts, into_raw_parts, into_non_null, from_non_null]
+keywords: [Vec::from_fn, Vec::from_parts, push_mut, insert_mut, push_front_mut, push_back_mut, VecDeque, LinkedList, array::from_fn, retain_back, extract_if, ExtractIf, Vec::pop_if, VecDeque::pop_front_if, VecDeque::pop_back_if, vec::len, vec::capacity, vec::as_ptr, vec::as_mut_ptr, vec::as_slice, vec::as_mut_slice, into_parts, into_raw_parts, into_non_null, from_non_null]
 supersedes: [collect() from (0..n).map, push-then-index for mutation]
 legacy-patterns: [".collect::<Vec<_>>()", "v.push(x); v.last_mut()"]
 category: std
@@ -33,7 +33,7 @@ fn mutate() -> Vec<u32> {
 }
 ```
 
-`VecDeque::push_front_mut`/`push_back_mut`/`insert_mut`, `LinkedList` equivalents, and `VecDeque::retain_back` (1.99) joined too. Earlier entries worth knowing: `Vec::extract_if` (1.87 — drain-filter, like `HashMap::extract_if`), `Vec::pop_if` (1.86), and const-promoted `Vec::len`/`capacity`/`as_ptr`/`as_mut_ptr` (1.87) usable in const contexts.
+`VecDeque::push_front_mut`/`push_back_mut`/`insert_mut`, `LinkedList` equivalents, and `VecDeque::retain_back` (1.99) joined too. Earlier entries worth knowing: `Vec::extract_if` (1.87 — drain-filter, like `HashMap::extract_if`), `Vec::pop_if` (1.86), `VecDeque::pop_front_if`/`pop_back_if` (1.93), and const-promoted `Vec::len`/`capacity`/`as_ptr`/`as_mut_ptr` (1.87) usable in const contexts.
 
 ## `Vec::from_parts` / `Box::from_non_null` — 1.99: safe-ish reconstruction
 

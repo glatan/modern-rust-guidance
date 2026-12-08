@@ -1,5 +1,5 @@
 # RELEASES.md bullets intentionally not covered by guides.
-# One token pattern per line, matched with the same token/boundary rules as guide keywords.
+# Plain words match prose tokens; API-shaped `::` patterns match inline code terminal chains.
 
 # compiler internals / platform minutiae — not agent-facing patterns
 target feature
@@ -48,8 +48,6 @@ musl
 uclibc
 gnullvm
 windows-gnu
-msvc
-apple
 ios
 macabi
 watchos
@@ -121,7 +119,6 @@ show_window
 rustdoc
 new chapter
 doctest
-must_use
 inference guidance
 inference variables
 candidate preference
@@ -136,7 +133,6 @@ cargo_bin_exe
 proxy-cainfo
 cainfo
 gix
-unicode
 repr128
 repr(u128
 repr(i128
@@ -195,91 +191,34 @@ gnu targets
 # trait impl matrix entries & const-promotions — no new guidance needed
 for saturating
 buildhasher
-noop
 *mut t>::replace
 
-# strict-matcher audit: narrow API/impl-matrix/const-promotion items intentionally not expanded into guides
-std::sys::pal::sgx::waitqueue::unsafe_list
-IntoIterator
+# audited intentional exclusions — precise API/template entries
+# Trait/impl matrix entries and platform-specific APIs with no new usage guidance.
+IntoIterator for Box
+impl Hash for IntErrorKind
 core::ffi::VaList
-core::alloc::Layout::for_value_raw
-string::FromUtf8Error::into_utf8_lossy
-String::from_utf16le
-String::from_utf16be
-String::from_utf16be_lossy
-PathBuf::into_string
-core::range::RangeToInclusiveIter
-core::range::RangeIter
-AtomicPtr::try_update
-AtomicBool::try_update
-AtomicIn::update
-AtomicIn::try_update
-AtomicUn::update
-AtomicUn::try_update
-core::range::RangeInclusiveIter
-Layout::dangling_ptr
-Layout::repeat
-Layout::repeat_packed
-Layout::extend_packed
 core::arch::aarch64::__jcvt
-ControlFlow::is_break
-<[T]>::element_offset
-config include key
-VecDeque::pop_front_if
-VecDeque::pop_back_if
+std::os::linux::net::TcpStreamExt::set_quickack
+std::sys::pal::sgx::waitqueue::unsafe_list
+
+# Const-promotions of already-basic APIs; the const context does not change usage guidance.
 Duration::from_nanos_u128
 char::MAX_LEN_UTF8
 char::MAX_LEN_UTF16
-Iterator::eq
-Location::file_as_c_str
-RwLockWriteGuard::downgrade
 <[_]>::rotate_left
 <[_]>::rotate_right
-Path::file_prefix
-AtomicPtr::fetch_ptr_add
-AtomicPtr::fetch_ptr_sub
-AtomicPtr::fetch_byte_add
-AtomicPtr::fetch_byte_sub
-AtomicPtr::fetch_or
-AtomicPtr::fetch_and
-AtomicPtr::fetch_xor
-PanicHookInfo::payload_as_str
-core::array::repeat
-PathBuf::add_extension
-PathBuf::with_added_extension
-Duration::from_mins
-Duration::from_hours
-Cell::as_array_of_cells
-str::ceil_char_boundary
-str::floor_char_boundary
-<[T; N]>::each_ref
-<[T; N]>::each_mut
 OsString::new
 PathBuf::new
 TypeId::of
-impl Hash for IntErrorKind
 <[T]>::reverse
-NonNull::from_ref
-NonNull::from_mut
-NonNull::expose_provenance
-OsString::leak
-PathBuf::leak
-Result::flatten
-std::os::linux::net::TcpStreamExt::set_quickack
-<[u8]>::eq_ignore_ascii_case
-str::eq_ignore_ascii_case
 Cell::update
-hint::select_unpredictable
-<[T]>::as_chunks_mut
-<[T]>::as_chunks_unchecked
-<[T]>::as_chunks_unchecked_mut
-<[T]>::as_rchunks
-<[T]>::as_rchunks_mut
 Cell::replace
 Cell::get
 Cell::get_mut
 Cell::from_mut
 Cell::as_slice_of_cells
+Cell::as_array_of_cells
 <[T]>::split_off
 <[T]>::split_off_mut
 <[T]>::split_off_first
@@ -301,32 +240,123 @@ String::as_bytes
 String::len
 String::as_mut_str
 String::as_mut_vec
-feat package add --exclude-lockfile flag
+str::is_char_boundary
+str::split_at_checked
+str::split_at_mut
+str::split_at_mut_checked
+io::Cursor::get_mut
+io::Cursor::set_position
+
+# Narrow std APIs that are correct but too specialized for a general-purpose agent guide.
+Duration::from_mins
+Duration::from_hours
+Location::file_as_c_str
+RwLockWriteGuard::downgrade
+PanicHookInfo::payload_as_str
+core::array::repeat
+OsString::leak
+PathBuf::leak
 <[_]>::get_disjoint_mut
 <[_]>::get_disjoint_unchecked_mut
 slice::GetDisjointMutError
 HashMap::get_disjoint_mut
 HashMap::get_disjoint_unchecked_mut
-NonZero::count_ones
 sync::Once::wait
 sync::Once::wait_force
 sync::OnceLock::wait
-str::is_char_boundary
-str::split_at_checked
-str::split_at_mut
-str::split_at_mut_checked
 io::ErrorKind::QuotaExceeded
 io::ErrorKind::CrossesDevices
-Layout::for_value
-Layout::align_to
-Layout::pad_to_align
-Layout::extend
-NonNull::new
-ENOTSUP
-CVE-2026-5222
+ControlFlow::is_break
 ControlFlow::is_continue
-as_mut_slice
-[T; N]::from_fn
+<[T]>::element_offset
+
+# Compiler diagnostics/lint rollout: useful warnings, but not separate modern-idiom guides.
+Unicode 17
+[T; N]::map
+denote controlflow
+repeated repr
+dropping_references
+raw_borrows_via_references
+unconditional_panic
+overflowing_literals
+invalid_runtime_symbol_definitions
+suspicious_runtime_symbol_definitions
+invalid_reference_casting
+invalid doc attribute
+c_void_returns
+dead_code_pub_in_binary
+unused_visibilities
+const_item_interior_mutations
+function_casts_as_integer
+dangling_pointers_from_locals
+semicolon_in_expressions_from_macros
+integer_to_ptr_transmutes
+unpredictable_function_pointer_comparisons
+dangerous_implicit_autorefs
+improper_ctypes_definitions
+invalid_null_arguments
+missing_abi
+
+# Language/compiler semantic or diagnostic refinements; no replacement idiom to teach.
+non-AM memory
+outlined modules
+chunks windows size
+trailing self
+valid for read write
+path-segment keywords
+lifetime errors for closures
+LUB coercions
+multiple bounds for same associated item
+primary bindings
+never-to-any
+thread id in panic message
+Location::file
+constants whose final value
+volatile access
+Thread::into_raw
+doc test attr
+temporary lifetime extension
+base path for file
+open beginning ranges
+double negations
+raw pointers are non-null
+macro environments
+remove read-only files
+library/ in their path
+
+# Target/feature/compiler backend rollout.
+target features
+
+# Cargo implementation details, compatibility notes, and CLI minutiae.
+existing lockfile
+intermediate build artifacts
+resolver.lockfile-path
+--manifest-path
+curl dependency
+alternate registry
+pubtime field
+program path and its arguments
+--remap-path-scope
+--exclude-lockfile
 zlib-rs
 SourceID
 doesn't look like a cargo target directory
+CVE-2026-5222
+
+# Test/libtest output and deprecation plumbing.
+should_panic
+--no-capture
+--logfile
+
+# Miscellaneous explicit one-offs audited during the strict-matcher migration.
+thread-local storage
+frame pointers
+NonZero::count_ones
+IntoIterator for &mut Box
+Iterator::eq
+BTree::append
+iter::Repeat::last
+config include key
+feat package add --exclude-lockfile flag
+ENOTSUP
+[T; N]::from_fn

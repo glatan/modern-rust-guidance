@@ -3,7 +3,7 @@ id: hint-cold-path
 title: "hint::cold_path — mark unlikely branches without #[cold] fn tricks"
 since: "1.95"
 edition: any
-keywords: [cold_path, unlikely, branch hint, #[cold], black_box, hint, optimization]
+keywords: [cold_path, unlikely, branch hint, #[cold], black_box, hint, optimization, hint::select_unpredictable]
 supersedes: ["#[cold] fn unlikely() {}", "if x { cold() } idiom"]
 legacy-patterns: ["#[cold]", "std::intrinsics::unlikely", "core::intrinsics"]
 category: std

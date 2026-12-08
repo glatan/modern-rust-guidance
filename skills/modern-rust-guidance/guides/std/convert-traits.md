@@ -59,7 +59,7 @@ fn open(p: &Path) // forces callers to build a Path; AsRef<Path> accepts str/&st
 
 ## Gotchas
 
-- **`Into` inference**: `foo.into()` with no expected type fails to infer — annotate or use the explicit `Type::from(foo)`.
+- **`Into` inference**: `foo.into()` with no expected type fails to infer — annotate or use the explicit `Type::from(foo)`. Likewise, `.to_string()` is only the `Display` → `String` conversion, not a general substitute for implementing or calling `From`.
 - `From<T> for T` is reflexive (identity) — `String::from(s)` on a `String` is a free no-op, `convert::identity` for the function form.
 - `TryFrom` auto-derived from `From` with `Error = Infallible` — `u8::try_from(u8)` compiles and is `Ok`.
 - `?` uses `From` to convert errors — that's why `#[from]`-style impls are the currency of error design.

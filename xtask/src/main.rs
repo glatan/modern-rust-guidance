@@ -980,14 +980,14 @@ fn cmd_sync(args: &[String]) -> Result<(), String> {
             ignored += 1;
             continue;
         }
-        let toks = norm_tokens(&coverage_text(bullet));
+        let coverage = coverage_tokens(bullet);
         // Coverage check BEFORE the ignore filter — an item matching a guide
         // keyword is reported covered even if an ignore token also hits.
-        if corpus.iter().any(|kw| kw_matches(kw, &toks, false)) {
+        if corpus.iter().any(|kw| guide_kw_matches(kw, &coverage)) {
             println!("[covered] {version} {section}: {}", short(bullet));
             continue;
         }
-        if ignore.iter().any(|kw| kw_matches(kw, &toks, true)) {
+        if ignore.iter().any(|kw| ignore_kw_matches(kw, &coverage)) {
             ignored += 1;
             continue;
         }
@@ -1060,38 +1060,128 @@ fn is_suffix_chain(keyword: &str, token: &str) -> bool {
     // A guide may name an API less fully than the release note
     // (`mem::swap` covers `std::mem::swap`), but not the reverse: a qualified
     // keyword must never match a shorter bare prose token such as `error`.
-    keyword.len() >= 3 && token.len() >= 3 && token.ends_with(&format!("::{keyword}"))
-}
-
-/// Does a guide keyword (or ignore line) cover a release bullet's tokens?
-/// Matching is terminal-chain based: bare type/module words cannot swallow
-/// APIs below that namespace, while unqualified method names can still match
-/// their fully-qualified terminal API token.
-/// Multi-token keywords match as a contiguous token window ("let else" covers
-/// "let-else"). Single tokens use exact/terminal-chain matching ("from_fn"
-/// covers `Vec::from_fn` and `mem::swap` covers `std::mem::swap`) or — for
-/// keywords ending in `:` like `dep:`/`cargo::` — a token prefix.
-/// `prefix` additionally allows plain token prefixes ("socketaddrv" ⊂
-/// "socketaddrv4::set_ip"); only the ignore list opts in — guide keywords
-/// must name the API precisely.
-fn kw_matches(kw: &[String], toks: &[String], prefix: bool) -> bool {
-    if kw.is_empty() {
+    if keyword.len() < 3 || token.len() < 3 {
         return false;
     }
-    if kw.len() == 1 {
-        let k = &kw[0];
-        if k.ends_with(':') {
-            return toks.iter().any(|t| t.starts_with(k.as_str()));
-        }
-        return toks.iter().any(|t| {
-            is_suffix_chain(k, t) || (prefix && k.len() >= 4 && t.starts_with(k.as_str()))
-        });
+    if token.ends_with(&format!("::{keyword}")) {
+        return true;
     }
+    // RELEASES.md writes `AtomicIn`/`AtomicUn` as placeholders for the signed
+    // and unsigned atomic integer families. Treat the concrete guide spelling
+    // (`AtomicIsize`/`AtomicUsize`) as coverage of those template entries.
+    let aliased = if let Some(rest) = token.strip_prefix("atomicin::") {
+        format!("atomicisize::{rest}")
+    } else if let Some(rest) = token.strip_prefix("atomicun::") {
+        format!("atomicusize::{rest}")
+    } else {
+        return false;
+    };
+    aliased == keyword || aliased.ends_with(&format!("::{keyword}"))
+}
+
+struct CoverageTokens {
+    /// Tokens from the visible prose, with Markdown link destinations removed.
+    text: Vec<String>,
+    /// Tokens inside each inline code span. Hyphens are preserved here so a
+    /// flag such as `--manifest-path` does not degenerate into the broad word
+    /// `path`.
+    code_spans: Vec<Vec<String>>,
+}
+
+/// Tokenize an inline code span. Unlike prose tokenization, `-` is retained:
+/// in code it is often part of a flag or placeholder rather than whitespace.
+fn norm_code_tokens(s: &str) -> Vec<String> {
+    s.to_lowercase()
+        .split(|c: char| !(c.is_ascii_alphanumeric() || c == ':' || c == '_' || c == '-'))
+        .map(|t| t.trim_matches([':', '_', '*', '-']))
+        .filter(|t| !t.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+fn coverage_tokens(s: &str) -> CoverageTokens {
+    let text = coverage_text(s);
+    let code_spans = text
+        .split('`')
+        .enumerate()
+        .filter(|(i, _)| i % 2 == 1)
+        .map(|(_, span)| norm_code_tokens(span))
+        .filter(|span| !span.is_empty())
+        .collect();
+    CoverageTokens {
+        text: norm_tokens(&text),
+        code_spans,
+    }
+}
+
+fn window_matches(kw: &[String], toks: &[String]) -> bool {
     toks.windows(kw.len()).any(|w| w == kw)
 }
 
-/// `sync-ignore.txt` at repo root: one pattern per line, matched with the
-/// same token rules as guide keywords; matching RELEASES.md bullets are
+/// Guide coverage is deliberately stricter than ignore-list matching: a
+/// single-word guide keyword only counts when it appears in inline code/API
+/// surface. Ordinary prose uses of `Path`, `From`, `error`, `macro`, and
+/// similar broad words are not evidence that a guide covers the release item.
+fn guide_kw_matches(kw: &[String], coverage: &CoverageTokens) -> bool {
+    if kw.is_empty() {
+        return false;
+    }
+    if kw.len() > 1 {
+        return window_matches(kw, &coverage.text)
+            || coverage
+                .code_spans
+                .iter()
+                .any(|span| window_matches(kw, span));
+    }
+    let k = &kw[0];
+    coverage.code_spans.iter().flatten().any(|t| {
+        if k.ends_with(':') {
+            t.starts_with(k.as_str())
+        } else {
+            is_suffix_chain(k, t)
+        }
+    }) || (k.contains('_') && k.len() >= 8 && coverage.text.iter().any(|t| t == k))
+}
+
+/// Ignore patterns are explicit human dispositions, so plain English words may
+/// match prose. API-shaped patterns containing `::` remain code-span-only so
+/// `Layout::extend` does not ignore an unrelated bullet about the `Extend`
+/// trait.
+fn ignore_kw_matches(kw: &[String], coverage: &CoverageTokens) -> bool {
+    if kw.is_empty() {
+        return false;
+    }
+    if kw.len() > 1 {
+        return window_matches(kw, &coverage.text);
+    }
+    let k = &kw[0];
+    if k.ends_with(':') {
+        return coverage.text.iter().any(|t| t.starts_with(k.as_str()));
+    }
+    if k.contains("::") {
+        return coverage
+            .code_spans
+            .iter()
+            .flatten()
+            .any(|t| is_suffix_chain(k, t));
+    }
+    if coverage
+        .text
+        .iter()
+        .any(|t| t == k || (k.len() >= 4 && t.starts_with(k.as_str())))
+    {
+        return true;
+    }
+    coverage
+        .code_spans
+        .iter()
+        .flatten()
+        .any(|t| is_suffix_chain(k, t))
+}
+
+/// `sync-ignore.txt` at repo root: one pattern per line. Plain words match
+/// prose tokens; API-shaped `::` patterns are confined to inline code spans;
+/// matching RELEASES.md bullets are
 /// dropped from sync output (intentionally-uncovered items: intrinsics,
 /// compat notes, platform churn, etc.).
 fn load_sync_ignore() -> Vec<Vec<String>> {
@@ -1178,9 +1268,9 @@ fn parse_releases(text: &str, since: Version) -> Vec<(Version, String, String)> 
             last_item = None;
             continue;
         }
-        if let Some(bullet) = t.strip_prefix("- ") {
+        if let Some(bullet) = line.strip_prefix("- ") {
             if !section.is_empty() {
-                items.push((version, section.clone(), bullet.to_string()));
+                items.push((version, section.clone(), bullet.trim().to_string()));
                 last_item = Some(items.len() - 1);
             }
         } else if let Some(idx) = last_item {
@@ -1327,16 +1417,29 @@ mod tests {
 
     #[test]
     fn qualified_segments_match_but_bare_segments_do_not() {
-        let toks = norm_tokens(
+        let swap = coverage_tokens(
             "[`std::mem::swap`](https://doc.rust-lang.org/stable/std/mem/fn.swap.html)",
         );
-        assert!(kw_matches(&norm_tokens("mem::swap"), &toks, false));
-        let lazy = norm_tokens(&coverage_text(
+        assert!(guide_kw_matches(&norm_tokens("mem::swap"), &swap));
+        let lazy = coverage_tokens(
             "[`LazyLock::get`](https://doc.rust-lang.org/stable/std/sync/struct.LazyLock.html#method.get)",
-        ));
-        assert!(!kw_matches(&norm_tokens("std::error::Error"), &lazy, false));
-        assert!(!kw_matches(&norm_tokens("LazyLock"), &lazy, false));
-        assert!(kw_matches(&norm_tokens("LazyLock::get"), &lazy, false));
+        );
+        assert!(!guide_kw_matches(&norm_tokens("std::error::Error"), &lazy));
+        assert!(!guide_kw_matches(&norm_tokens("LazyLock"), &lazy));
+        assert!(guide_kw_matches(&norm_tokens("LazyLock::get"), &lazy));
+    }
+
+    #[test]
+    fn prose_uses_of_broad_keywords_do_not_count_as_coverage() {
+        let flag =
+            coverage_tokens("[Add `-m` shorthand for `--manifest-path`](https://example.test)");
+        assert!(!guide_kw_matches(&norm_tokens("Path"), &flag));
+        let curl = coverage_tokens(
+            "[Remove `curl` dependency from `crates-io` crate](https://example.test)",
+        );
+        assert!(!guide_kw_matches(&norm_tokens("From"), &curl));
+        let api = coverage_tokens("[`Vec::push_mut`](https://example.test)");
+        assert!(guide_kw_matches(&norm_tokens("push_mut"), &api));
     }
 
     #[test]
@@ -1352,5 +1455,21 @@ mod tests {
         assert_eq!(items[0].1, "lang");
         assert!(items[0].2.contains("with continuation"));
         assert_eq!(items[1].1, "cargo");
+    }
+
+    #[test]
+    fn parse_releases_folds_nested_bullets_into_parent() {
+        let text = "Version 1.100.0 (2026-11-12)
+==========================
+
+Language
+--------
+
+- Parent lint
+    - nested detail
+";
+        let items = parse_releases(text, Version(1, 100, 0));
+        assert_eq!(items.len(), 1);
+        assert!(items[0].2.contains("nested detail"));
     }
 }

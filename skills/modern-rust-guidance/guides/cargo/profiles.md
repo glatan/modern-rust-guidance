@@ -50,7 +50,8 @@ RUSTFLAGS="-C target-cpu=native -C lto=fat" cargo build --release # CI-only, inv
 
 - **Profiles are workspace-root only** — member-crate `[profile]` sections are ignored (warning since forever); put them in the root `Cargo.toml` even in single-crate workspaces.
 - `strip = true` / `"symbols"` / `"debuginfo"` — stable since 1.59; `strip` on a `bin`/`cdylib` removes the symbols, not the rlib.
-- `panic = "abort"` in `release` breaks `catch_unwind` and `thread::spawn` joins-on-panic semantics — use it when you've measured the win.
+- An empty `[profile.release]` table is not an optimization change — it merely inherits Cargo defaults. Populate it only when you are choosing non-default settings.
+- `panic = "abort"` in `release` breaks `catch_unwind` and `thread::spawn` joins-on-panic semantics — use it when you've measured the win. In `dev` it usually trades away useful panic unwinding/test behavior for little benefit, so don't copy release hardening there by default.
 - `codegen-units = 1` is the classic `lto`-adjacent win — combine with `lto = true`/`"fat"` for max perf; `codegen-units = 16` for faster dev builds.
 - `debug-assertions`/`overflow-checks` are **on** in dev, **off** in release — `debug_assert!`/`checked_*` behave accordingly.
 - `[profile.dev.build-override]` controls build scripts/proc-macros separately (they run on the host).

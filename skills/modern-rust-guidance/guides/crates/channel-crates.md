@@ -46,5 +46,5 @@ tokio::spawn(async move { while let Some(m) = rx.recv().await { } });
 - `tokio::mpsc::unbounded_channel` exists — prefer bounded `channel(n)` for backpressure; unbounded hides producer bursts as memory.
 - `broadcast` receivers lag: `Lagged` error when the ring overflows — handle it or use `watch` for "latest only" semantics.
 - `oneshot` errors on dropped sender — `Result` everywhere; `watch::Receiver::borrow` for value reads.
-- `std::sync::mpsc` never gets new APIs (frozen) — `crossbeam-channel` is the active evolution for thread code.
+- `std::sync::mpsc` never gets new APIs (frozen) — `crossbeam-channel` is the active evolution for thread code. That does not make crossbeam the default everywhere: use it when you need mpmc or `select!`; std `mpsc` remains the smaller dependency for ordinary single-consumer pipelines.
 - `select!`: `crossbeam::select!` for sync, `tokio::select!` inside async — `std` has no select (that's the main reason to upgrade from `std::mpsc`).

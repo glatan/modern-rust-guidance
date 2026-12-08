@@ -3,7 +3,7 @@ id: slice-apis
 title: "Slice APIs: first_chunk, chunks_exact, split — the typed-subset toolkit"
 since: "1.88"
 edition: any
-keywords: [slice, first_chunk, split_first_chunk, chunks_exact, windows, array_windows, subslice_range, split_at, array_chunks, as_chunks, rchunks]
+keywords: [slice, first_chunk, split_first_chunk, chunks_exact, windows, array_windows, subslice_range, split_at, array_chunks, each_ref, each_mut, as_mut_slice, as_chunks, as_chunks_mut, as_chunks_unchecked, as_chunks_unchecked_mut, as_rchunks, as_rchunks_mut, rchunks]
 supersedes: [manual len checks + indexing, itertools chunks]
 legacy-patterns: ["&s[0..4]", "s.split_at(4)", "itertools::Itertools::chunks", "lane * ", " * 4.."]
 category: std
@@ -65,7 +65,7 @@ if pkt.len() >= 4 {
 
 ## Gotchas
 
-- `first_chunk::<N>`/split variants give `&[T; N]` — array refs: `.len()` const, `TryFrom` not needed.
+- `first_chunk::<N>`/split variants give `&[T; N]` — array refs: `.len()` const, `TryFrom` not needed. Arrays also have `each_ref`/`each_mut` (1.91) for elementwise reference projection and `as_mut_slice` for mutable array-to-slice viewing.
 - `chunks_exact` silently **drops the tail** — grab `.remainder()` or use `chunks` for the partial last group.
 - `array_chunks`/`map_windows`/`iter::next_chunk` are still unstable as of 1.100 — don't emit them; `chunks_exact` + `try_into()` on slices, or `as_chunks` on arrays, cover it.
 - `as_chunks`/`as_chunks_mut` are `[T]` methods — call them through auto-deref on arrays, `Vec`, or slices. Their advantage over `chunks_exact` is typed `&[T; K]` chunks rather than receiver exclusivity. The result is a `(chunks, remainder)` **pair**, not an iterator — `.0.iter()` for the common case.

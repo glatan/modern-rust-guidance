@@ -3,7 +3,7 @@ id: let-chains
 title: "let-chains: if let A && let B (edition 2024 only)"
 since: "1.88"
 edition: "2024"
-keywords: [let chains, if let, while let, nested if let, refutable, guard]
+keywords: [let_chains, let chains, if let, while let, nested if let, refutable, guard]
 supersedes: [nested if-let pyramids, matches! compositions]
 legacy-patterns: ["if let Some", "} else if let"]
 category: lang

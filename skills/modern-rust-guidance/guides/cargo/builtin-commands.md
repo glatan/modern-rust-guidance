@@ -1,7 +1,7 @@
 ---
 id: builtin-commands
 title: "Cargo built-ins vs external cargo-* tools — the current boundary"
-since: "1.90"
+since: "1.100"
 edition: any
 keywords: [cargo info, cargo add, cargo remove, cargo update --dry-run, cargo publish --workspace, cargo cache, automatic garbage collection, cargo-outdated, cargo-edit, cargo script]
 supersedes: [cargo-info, cargo-cache for global cache cleanup, cargo-edit add/rm, cargo-workspaces publish]
@@ -47,7 +47,7 @@ cargo install cargo-cache     # usually unnecessary for the global cache since 1
 cargo update --breaking       # not stable; experiment removed
 ```
 
-## Fallback
+## Fallback for older Rust (< 1.100)
 
 On older Cargo, install `cargo-edit` for add/remove/upgrade workflows and `cargo-info` for registry inspection. Keep the external tool only for the boundary cases above rather than installing the whole historical toolchain by habit.
 

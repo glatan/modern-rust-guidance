@@ -3,7 +3,7 @@ id: iterator-toolkit
 title: "Iterator toolkit: collect::<Result>, partition, fold vs reduce, constructors"
 since: "1.51"
 edition: any
-keywords: [Iterator, collect, partition, fold, reduce, zip, enumerate, flat_map, try_for_each, iter::from_fn, successors, once_with, chain, next_if_map, next_if_map_mut, Peekable]
+keywords: [iter::Repeat::last, Iterator, collect, partition, fold, reduce, zip, enumerate, flat_map, try_for_each, iter::from_fn, successors, once_with, chain, next_if_map, next_if_map_mut, Peekable]
 supersedes: [for-loops for accumulation, .iter().map().collect() boilerplate]
 legacy-patterns: ["for x in &v { out.push(", ".fold(0, |a, b| a + b)", "loop { ... if let Some"]
 category: std
@@ -74,6 +74,8 @@ let mut even = vec![]; let mut odd = vec![]; // partition() exists
 - `flat_map` vs `flatten` — `flat_map(f)` maps-then-flattens in one; `flatten()` on `iter<iter>`/`iter<Option>`/`iter<Result>`.
 - `Itertools` still earns its dep for `group_by`, `intersperse`, `tuple_windows`, `chunks`, `cartesian_product` — std doesn't cover those.
 - `filter_map` = map+filter; `scan` = fold-with-yield — the two agents forget most.
+
+`iter::Repeat::last`/`count` (1.92) panic rather than looping forever because `repeat` is infinite — bound it with `take(n)` first when a size-like answer is needed.
 
 ## Fallback
 

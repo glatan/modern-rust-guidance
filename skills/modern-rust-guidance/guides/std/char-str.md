@@ -3,7 +3,7 @@ id: char-str
 title: "char & str methods: is_digit's radix, escapes, char_indices"
 since: "1.97"
 edition: any
-keywords: [char, is_digit, is_control, is_alphanumeric, to_digit, from_u32, escape_default, escape_debug, char_indices, len_utf8, str, str::substr_range]
+keywords: [char, is_digit, is_control, is_alphanumeric, to_digit, from_u32, escape_default, escape_debug, char_indices, len_utf8, str, str::substr_range, str::ceil_char_boundary, str::floor_char_boundary, str::eq_ignore_ascii_case, eq_ignore_ascii_case]
 supersedes: [manual c >= '0' && c <= '9' checks, c.is_numeric() confusion]
 legacy-patterns: ["is_numeric()", "c >= '0' && c <= '9'", "chars().enumerate()"]
 category: std
@@ -52,7 +52,7 @@ for (i, c) in s.chars().enumerate() { } // i is a CHAR count — char_indices gi
 - `is_numeric` ≠ `is_digit` — numeric covers all Unicode Nd/Nl/No; `is_digit` is radix-bounded.
 - `char` is 4 bytes — `s.len()` is **byte** length; `s.chars().count()` is char count. `c.len_utf8()`/`len_utf16()` for encodings.
 - `char::from_u32(n)` → `Option<char>` (surrogates rejected); `char::from_digit(digit, radix)` for the reverse of `to_digit`.
-- `char_indices` offsets are byte positions — slice with them: `&s[..offset]` is valid. `str::substr_range` (1.98) is the inverse direction: given a `&str` known to come from a parent `str`, recover its byte `Range<usize>` safely.
+- `char_indices` offsets are byte positions — slice with them: `&s[..offset]` is valid. `str::substr_range` (1.98) is the inverse direction: given a `&str` known to come from a parent `str`, recover its byte `Range<usize>` safely. `floor_char_boundary`/`ceil_char_boundary` (1.91) move an arbitrary byte index to a legal boundary instead of slicing blindly. For ASCII-only case-insensitive comparison, prefer `eq_ignore_ascii_case` over lowercase allocation.
 - `is_ascii()`/`is_ascii_alphanumeric`/etc on `char` check the ASCII subset; the non-prefixed `is_*` are Unicode-aware — pick deliberately.
 - `escape_debug`/`escape_default` for repr-style output (`'\n'` → `\n`) — debug-formatting user input is `{:?}` on `&str`, which handles this.
 

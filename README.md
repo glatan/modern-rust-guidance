@@ -4,10 +4,12 @@ Keep your coding agent up to date with **modern Rust** — an agent-skill port o
 [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance)
 for the Rust toolchain. Coverage: **stable Rust ≤ 1.100.0** (explicit cutoff; nightly excluded).
 
-Release-note coverage is exhaustive for **1.85 → 1.100**: `cargo xtask sync --check`
-requires every item either to match a curated guide or to have an explicit entry in
-`sync-ignore.txt` explaining it as non-guidance. Matching is token/boundary-aware and
-based on terminal API chains, not raw substrings. Older versions are curated
+Release-note coverage is maintained as an explicit ledger for **1.85 → 1.100**:
+`cargo xtask sync --check` requires every item either to match a curated guide or to
+have an explicit entry in `sync-ignore.txt` classifying it as non-guidance. Matching is
+token/boundary-aware and based on terminal API chains, not raw substrings. Treat the
+result as a curated coverage audit, not as semantic proof that prose alone implements
+every API detail. Older versions are curated
 only where they remain mistake-prone (`let-else`, `Cow`, entry API, …) — we do not
 backfill release notes systematically; add older guides when you observe an agent
 actually getting them wrong.

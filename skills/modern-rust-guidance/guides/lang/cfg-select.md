@@ -3,7 +3,7 @@ id: cfg-select
 title: "cfg_select! — std replacement for most cfg-if uses"
 since: "1.95"
 edition: any
-keywords: [cfg_select, cfg-if, conditional compilation, cfg, target_os, target_pointer_width]
+keywords: [cfg_select, unreachable_cfg_select_predicates, cfg-if, conditional compilation, cfg, target_os, target_pointer_width]
 supersedes: [cfg-if crate for new code, nested cfg attributes]
 legacy-patterns: ["cfg_if::cfg_if!", "cfg-if ="]
 category: lang

@@ -3,7 +3,7 @@ id: allocator-api
 title: "std::alloc::Allocator — custom allocators for Vec/Box"
 since: "1.100"
 edition: any
-keywords: [allocator, Allocator, Global, System, Box::new_in, Vec::new_in, with_capacity_in, from_raw_in, from_non_null_in, into_raw_with_allocator, into_non_null_with_allocator, from_raw_parts_in, from_parts_in, into_raw_parts_with_allocator, into_parts_with_allocator, custom allocator, custom allocators, arena, alloc]
+keywords: [allocator, Allocator, Global, System, Box::new_in, Vec::new_in, with_capacity_in, from_raw_in, from_non_null_in, into_raw_with_allocator, into_non_null_with_allocator, from_raw_parts_in, from_parts_in, into_raw_parts_with_allocator, into_parts_with_allocator, custom allocator, custom allocators, arena, alloc, Layout::for_value, core::alloc::Layout::for_value_raw, Layout::align_to, Layout::pad_to_align, Layout::extend, Layout::repeat, Layout::repeat_packed, Layout::extend_packed, Layout::dangling_ptr]
 supersedes: [allocator_api2 crate, #[global_allocator] for per-object allocation]
 legacy-patterns: ["allocator_api2::", "#[global_allocator]"]
 category: std
@@ -64,3 +64,4 @@ fn make() -> Vec<u32, Counting> {
 - `unsafe impl Allocator` contract: memory stays valid until `deallocate` with the *same* `Layout`; handle alignment and zero-size edge cases; `allocate_zeroed`, `grow`, `shrink` have provided methods.
 - `Global` vs `System`: `Global` forwards to whatever `#[global_allocator]` is installed (default `System`); `System` always talks to the OS allocator directly.
 - `Allocator: Clone`-friendly by convention — allocators are handles, not owners; don't put per-allocation state inside them.
+- `Layout` has safe constructors/helpers for the arithmetic: `for_value`/`for_value_raw`, `align_to`, `pad_to_align`, `extend`/`extend_packed`, `repeat`/`repeat_packed`, and `dangling_ptr`. Use them instead of open-coding size/align calculations when building allocator backends.
